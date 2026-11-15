@@ -18,6 +18,9 @@ nav = [
   {"Embedded" = [
     {"快速查阅" = [
       {"AWG与mm线径&电流换算" = "embedded/awgtomm.md"}
+    ]},
+    {"显示与屏幕" = [
+      {"ST7735s屏幕驱动" = "embedded/display/st7735s-stm32.md"}
     ]}
   ]},
 
@@ -28,6 +31,12 @@ nav = [
     ]}
   ]},
   
+  {"Game" = [
+    {"Godot" = [
+      {"3D 节点基础" = "game/godot/3d-nodes.md"},
+    ]}
+  ]},
+
   {"其它" = [
     {"配置终端代理" = "other/terminal_proxy.md"}
   ]}
@@ -57,7 +66,6 @@ features = [
     "navigation.sections",
     "navigation.indexes",
     "navigation.path",
-    "toc.integrate",
     "navigation.top",
     "content.tooltips",
     "content.code.copy"
