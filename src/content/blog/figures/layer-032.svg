@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" width="960" height="480">
+  <defs>
+    <pattern id="grid" width="40" height="40" y="20" patternUnits="userSpaceOnUse">
+      <path d="M0 40V0H40" fill="none" stroke="#2b3c54" stroke-width="2"/>
+    </pattern>
+    <linearGradient id="layer" x2="0" y2="1">
+      <stop stop-color="#8fe5ed"/>
+      <stop offset=".3" stop-color="#44bdda"/>
+      <stop offset="1" stop-color="#237aa7"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="480" fill="#132036"/>
+  <rect width="960" height="480" fill="url(#grid)"/>
+  <path d="M60 421H900" stroke="#8da0b7" stroke-width="3"/>
+  <g fill="url(#layer)">
+    <rect x="121" y="381" width="718" height="38" rx="6"/>
+    <rect x="125" y="341" width="710" height="38" rx="6"/>
+    <rect x="134" y="301" width="692" height="38" rx="6"/>
+    <rect x="148" y="261" width="664" height="38" rx="6"/>
+    <rect x="168" y="221" width="624" height="38" rx="6"/>
+    <rect x="195" y="181" width="570" height="38" rx="6"/>
+    <rect x="231" y="141" width="498" height="38" rx="6"/>
+    <rect x="281" y="101" width="398" height="38" rx="6"/>
+    <rect x="362" y="61" width="236" height="38" rx="6"/>
+  </g>
+  <path d="M120 420A360 360 0 0 1 840 420" fill="none" stroke="#ffbe62" stroke-width="5" stroke-dasharray="12 7"/>
+</svg>

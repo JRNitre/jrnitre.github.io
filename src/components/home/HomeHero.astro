@@ -1,0 +1,164 @@
+---
+/**
+ * Home banner: interactive wordmark over the grid or a configured illustration.
+ * One image per theme, drawn as a background so the theme that is hidden (display: none) is never
+ * downloaded; a lazy <img> with display: none is still fetched by Chrome.
+ * Without images (empty `src`), a token-coloured grid pattern is drawn instead and the site name
+ * uses the regular text colour.
+ */
+import { AUTHOR } from '../../config/site';
+import { UI } from '../../config/ui';
+
+interface BannerImage {
+  src: string;
+  /** CSS background-position: which part of the image survives the crop. */
+  position?: string;
+  credit?: { text: string; url?: string };
+}
+
+interface Props {
+  light: BannerImage;
+  dark: BannerImage;
+}
+
+const { light, dark } = Astro.props;
+const variants = [
+  { theme: 'light', ...light },
+  { theme: 'dark', ...dark },
+].filter((v) => v.src);
+const hasArt = variants.length > 0;
+---
+
+<div class:list={['hero', { plain: !hasArt }]}>
+  {!hasArt && <div class="pattern" aria-hidden="true" />}
+  {
+    variants.map((v) => (
+      <div
+        class:list={['art', `only-${v.theme}`]}
+        role="img"
+        aria-label={UI.home.bannerAlt}
+        style={`background-image: url(${v.src}); background-position: ${v.position ?? 'center'}`}
+      />
+    ))
+  }
+  {hasArt && <div class="scrim" aria-hidden="true" />}
+  <chapter-wordmark class="wordmark" data-wordmark={AUTHOR.name}>
+    <div class="wordmark-surface" data-wordmark-surface role="group" aria-label={AUTHOR.name}>
+      <span class="wordmark-fallback" aria-hidden="true">{AUTHOR.name}</span>
+      <canvas class="wordmark-canvas" aria-hidden="true"></canvas>
+    </div>
+  </chapter-wordmark>
+  {
+    variants.map(
+      (v) =>
+        v.credit && (
+          <a class:list={['credit', `only-${v.theme}`]} href={v.credit.url} target="_blank" rel="noopener">
+            {UI.home.bannerCredit(v.credit.text)}
+          </a>
+        )
+    )
+  }
+</div>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    height: clamp(200px, 30vw, 280px);
+    background: var(--color-bg-subtle);
+    --wordmark-ink: #fff;
+  }
+  .art {
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+  }
+  .only-light {
+    display: var(--display-light-only);
+  }
+  .only-dark {
+    display: var(--display-dark-only);
+  }
+  /* Default art: hairline grid fading out to the left, with a soft accent glow on the right. */
+  .pattern {
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(60% 120% at 85% 20%, color-mix(in srgb, var(--color-accent) 18%, transparent), transparent 70%),
+      linear-gradient(var(--color-border-muted) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-border-muted) 1px, transparent 1px);
+    background-size:
+      100% 100%,
+      32px 32px,
+      32px 32px;
+    mask-image: linear-gradient(90deg, transparent, #000 45%);
+  }
+  .plain {
+    border-bottom: 1px solid var(--color-border-muted);
+    --wordmark-ink: var(--color-fg-default);
+  }
+  .scrim {
+    position: absolute;
+    inset: 0;
+    background: var(--gradient-scrim);
+  }
+  .wordmark {
+    display: block;
+    position: absolute;
+    inset: 0;
+    container-type: inline-size;
+    color: var(--wordmark-ink);
+    font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+  }
+  .wordmark-surface {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: end start;
+    padding: 0 var(--space-4) var(--space-4);
+    touch-action: pan-y pinch-zoom;
+  }
+  .wordmark-fallback {
+    font-size: min(18cqi, 12rem);
+    font-weight: 800;
+    line-height: 1;
+  }
+  .wordmark[data-ready] .wordmark-fallback {
+    visibility: hidden;
+  }
+  .wordmark-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .wordmark-surface:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -3px;
+  }
+  .credit {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+    padding: 3px 9px;
+    border-radius: var(--radius-full);
+    background: rgba(0, 0, 0, 0.45);
+    color: #fff;
+    font-size: 11px;
+  }
+  @media (min-width: 1024px) {
+    .hero {
+      height: clamp(240px, 18vw, 420px);
+    }
+    .wordmark-surface {
+      padding-inline: var(--space-10);
+      padding-bottom: var(--space-8);
+    }
+  }
+  @media (min-width: 1440px) {
+    .wordmark-surface {
+      padding-inline: var(--space-12);
+    }
+  }
+</style>

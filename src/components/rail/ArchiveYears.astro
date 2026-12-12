@@ -1,0 +1,32 @@
+---
+/**
+ * Counts and year anchors for the article or note timeline.
+ */
+import SectionLabel from '../ui/SectionLabel.astro';
+import { getYearCounts } from '../../lib/posts';
+import { UI } from '../../config/ui';
+
+interface Props {
+  noteYears?: { year: number; count: number }[];
+}
+const { noteYears } = Astro.props;
+const years = noteYears ?? await getYearCounts();
+const base = noteYears ? '/notes/' : '/archive/';
+const formatCount = noteYears ? UI.count.notes : UI.count.posts;
+---
+
+<section>
+  <SectionLabel as="h2" text={noteYears ? UI.notes.archive : UI.rail.archive} />
+  {
+    years.map(({ year, count }) => (
+      <a
+        href={`${base}#y${year}`}
+        data-archive-year
+        class="flex min-h-10 items-center justify-between border-t border-line-muted text-sm tabular-nums text-fg transition-colors duration-fast hover:text-accent aria-[current=true]:font-semibold aria-[current=true]:text-accent"
+      >
+        {year}
+        <span class="text-fg-muted">{formatCount(count)}</span>
+      </a>
+    ))
+  }
+</section>

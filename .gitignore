@@ -1,40 +1,25 @@
-# 临时文件和目录
-temp/
-tmp/
-*.tmp
+# build output
+dist/
+# generated types
+.astro/
 
-# 操作系统文件
-.DS_Store
-Thumbs.db
-desktop.ini
-
-# AI 相关文件
-.claude
-
-# 编辑器文件
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-.venv
-env/
-ENV/
-
-# Node.js
+# dependencies
 node_modules/
-npm-debug.log
-yarn-error.log
 
-# 日志文件
-*.log
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
 
-# Zensical
-site
+
+# environment variables
+.env
+.env.*
+!.env.example
+
+# macOS-specific files
+.DS_Store
+
+# jetbrains setting folder
+.idea/

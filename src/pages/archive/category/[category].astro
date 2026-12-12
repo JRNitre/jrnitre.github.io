@@ -1,0 +1,29 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Layout from '../../../layouts/Layout.astro';
+import NavRail from '../../../components/rail/NavRail.astro';
+import HomeRightRail from '../../../components/rail/HomeRightRail.astro';
+import FeedHeader from '../../../components/home/FeedHeader.astro';
+import CategoryFilter from '../../../components/post-list/CategoryFilter.astro';
+import PostGrid from '../../../components/post-list/PostGrid.astro';
+import { getCategoryCounts, getSortedPosts } from '../../../lib/posts';
+import { UI } from '../../../config/ui';
+
+export const getStaticPaths = (async () => {
+  const counts = await getCategoryCounts();
+  return counts.map(({ id, name }) => ({ params: { category: id }, props: { id, name } }));
+}) satisfies GetStaticPaths;
+
+const { id, name } = Astro.props;
+const posts = (await getSortedPosts()).filter((p) => p.categoryId === id);
+---
+
+<Layout variant="list" current="category" title={UI.categories.one(name)}>
+  <NavRail slot="left" currentCategory={id} mobileCategories allHref="/archive/category/" />
+  <div class="px-4 pb-12 lg:px-10 wide:px-12">
+    <FeedHeader as="h1" title={name} count={posts.length} />
+    <CategoryFilter current={id} />
+    <PostGrid posts={posts} />
+  </div>
+  <HomeRightRail slot="right" archiveOnly />
+</Layout>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640" role="img" aria-labelledby="title desc">
+  <title id="title">JRNitre · 01A 圆角长条 · 左上留白</title>
+  <desc id="desc">The middle strip is extended downward from its original anchors. All three strips are 15% narrower and use tangent circular corner fillets. The three larger diffraction spots have 30% larger radii and the other six spots have 50% larger radii. The upper-left spot between the strips is omitted. Adiwidjaja and Pohl (2003), DOI 10.1107/S0108270103025277; AMCSD 0010326; Cmc21.</desc>
+  <path d="M125.226 228.098 A9 9 0 0 1 128.769 220.942 L156.669 199.667 A9 9 0 0 1 171.126 206.824 L171.126 434.176 A9 9 0 0 1 156.669 441.333 L128.769 420.058 A9 9 0 0 1 125.226 412.902Z" fill="#ffffff" data-source-hkl="-4,4,0;-4,0,0;-4,-4,0"/>
+  <path d="M209.438 278.97 A9 9 0 0 1 213.228 271.631 L244.528 249.41 A9 9 0 0 1 258.738 256.749 L258.738 485.608 A9 9 0 0 1 244.528 492.947 L213.228 470.726 A9 9 0 0 1 209.438 463.387Z" fill="#ffffff" data-source-hkl="-2,2,0;-2,-2,0;-2,-6,0"/>
+  <path d="M299.175 106.605 A9 9 0 0 1 313.965 99.715 L337.615 119.589 A9 9 0 0 1 340.825 126.479 L340.825 330.45 A9 9 0 0 1 337.615 337.34 L313.965 357.214 A9 9 0 0 1 299.175 350.324Z" fill="#ffffff" data-source-hkl="0,8,0;0,4,0"/>
+  <circle cx="320" cy="522.714" r="20.0235" fill="#ffffff" data-hkl="0,-8,0" data-relative-intensity="24.166"/>
+  <circle cx="320" cy="421.357" r="18.378" fill="#ffffff" data-hkl="0,-4,0" data-relative-intensity="18.547"/>
+  <circle cx="405.912" cy="472.035" r="28.3439" fill="#ffffff" data-hkl="2,-6,0" data-relative-intensity="92.405"/>
+  <circle cx="405.912" cy="370.678" r="18.648" fill="#ffffff" data-hkl="2,-2,0" data-relative-intensity="19.418"/>
+  <circle cx="405.912" cy="269.322" r="18.648" fill="#ffffff" data-hkl="2,2,0" data-relative-intensity="19.418"/>
+  <circle cx="405.912" cy="167.965" r="28.3439" fill="#ffffff" data-hkl="2,6,0" data-relative-intensity="92.405"/>
+  <circle cx="491.824" cy="421.357" r="23.0715" fill="#ffffff" data-hkl="4,-4,0" data-relative-intensity="36.543"/>
+  <circle cx="491.824" cy="320" r="29.25" fill="#ffffff" data-hkl="4,0,0" data-relative-intensity="100"/>
+  <circle cx="491.824" cy="218.643" r="23.0715" fill="#ffffff" data-hkl="4,4,0" data-relative-intensity="36.543"/>
+</svg>

@@ -1,0 +1,31 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import NavRail from '../components/rail/NavRail.astro';
+import HomeRightRail from '../components/rail/HomeRightRail.astro';
+import ArchiveYears from '../components/rail/ArchiveYears.astro';
+import NotesTimeline from '../components/post-list/NotesTimeline.astro';
+import { groupNotes } from '../lib/notes';
+import { UI } from '../config/ui';
+
+const notes = groupNotes(await getCollection('notes'), import.meta.env.DEV);
+---
+
+<Layout variant="list" current="notes" title={UI.nav.notes}>
+  <NavRail slot="left" />
+  <div class="px-4 pb-12 lg:px-10 wide:px-12">
+    <h1 class="sr-only">{UI.nav.notes}</h1>
+    {notes.total ? (
+      <NotesTimeline groups={notes.groups} />
+    ) : (
+      <p class="my-8 text-fg-muted">{UI.notes.empty}</p>
+    )}
+  </div>
+  <Fragment slot="right">
+    {notes.total > 0 && (
+      <HomeRightRail archiveOnly>
+        <ArchiveYears noteYears={notes.groups} />
+      </HomeRightRail>
+    )}
+  </Fragment>
+</Layout>
