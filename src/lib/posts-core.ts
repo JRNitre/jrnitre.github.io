@@ -6,6 +6,7 @@ import { CATEGORIES, SITE_CONFIG, TAGS } from '../config/site';
 import { LOCALE } from '../config/ui';
 import { toPathSegment } from './utils/path';
 import { getReadingTime, getWordCount } from './utils/readingTime';
+import { excerptFromBody } from './utils/excerpt';
 
 /** Minimal shape of a blog collection entry that the helpers need. */
 export interface PostSource {
@@ -13,7 +14,7 @@ export interface PostSource {
   body?: string;
   data: {
     title: string;
-    description: string;
+    description?: string;
     pubDate: Date;
     updatedDate?: Date;
     heroImage?: string;
@@ -89,7 +90,7 @@ export function toPost<E extends PostSource>(entry: E): Post<E> {
     slug: entry.id,
     url: `/post/${entry.id}/`,
     title: data.title,
-    description: data.description,
+    description: data.description?.trim() || excerptFromBody(entry.body) || data.title,
     categoryId,
     category: CATEGORIES.get(categoryId) ?? categoryId,
     categoryHref: categoryHref(categoryId),

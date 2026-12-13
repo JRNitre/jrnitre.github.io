@@ -52,6 +52,12 @@ describe('toPost', () => {
     expect(() => tagHref(post.tags[0])).toThrow('Invalid ID');
     expect(countBy([post], 'tags')).toContainEqual({ id: 'Images', name: '图片', count: 1, href: '/archive/tag/Images/' });
   });
+
+  it('falls back to the first paragraph, then the title, when description is missing', () => {
+    expect(toPost(entry('no-desc', '2026-01-01', { description: undefined })).description).toBe('Test content');
+    const headingsOnly = toPost({ ...entry('only-headings', '2026-01-01', { description: '  ' }), body: '## 只有标题' });
+    expect(headingsOnly.description).toBe('only-headings');
+  });
 });
 
 describe('dates', () => {

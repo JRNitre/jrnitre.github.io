@@ -160,9 +160,5 @@ export default defineConfig({
   base: '',
   redirects: {
     '/1/': '/',
-    '/archive/tag/Getting-Started/': '/archive/tag/Introduction/',
-    '/archive/tag/Code-Blocks/': '/archive/tag/Code/',
-    '/archive/tag/Design-Tokens/': '/archive/tag/Tokens/',
-    '/archive/tag/i18n/': '/archive/tag/Localization/',
   },
 });

@@ -16,6 +16,9 @@ export interface Chapter {
   children: { slug: string; text: string }[];
 }
 
+/** remark-gfm appends its footnotes section as an h2; it is not part of the outline. */
+const FOOTNOTE_HEADING = 'footnote-label';
+
 /** rehype-autolink-headings appends "#" to heading text. */
 function cleanText(text: string): string {
   return text.replace(/\s*#+\s*$/, '').trim();
@@ -24,7 +27,7 @@ function cleanText(text: string): string {
 export function buildChapters(headings: HeadingLike[]): Chapter[] {
   const chapters: Chapter[] = [];
   for (const h of headings) {
-    if (h.depth === 2) {
+    if (h.depth === 2 && h.slug !== FOOTNOTE_HEADING) {
       chapters.push({ no: chapters.length + 1, slug: h.slug, text: cleanText(h.text), children: [] });
     } else if (h.depth === 3 && chapters.length > 0) {
       chapters[chapters.length - 1].children.push({ slug: h.slug, text: cleanText(h.text) });

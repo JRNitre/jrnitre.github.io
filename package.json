@@ -12,7 +12,10 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "vitest run"
+    "test": "vitest run",
+    "new": "node scripts/new-content.mjs",
+    "new:post": "node scripts/new-content.mjs post",
+    "new:note": "node scripts/new-content.mjs note"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",

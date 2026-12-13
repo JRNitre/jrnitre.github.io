@@ -1,0 +1,32 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "写作：新建文章",
+      "detail": "交互式创建 src/content/blog/<slug>.md，默认草稿",
+      "type": "shell",
+      "command": "node scripts/new-content.mjs post",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "focus": true, "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "写作：新建随笔",
+      "detail": "交互式创建 src/content/notes/<日期>.md，默认草稿",
+      "type": "shell",
+      "command": "node scripts/new-content.mjs note",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "focus": true, "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "检查：测试",
+      "detail": "运行 vitest",
+      "type": "shell",
+      "command": "node node_modules/vitest/vitest.mjs run --pool=threads --minWorkers=1 --maxWorkers=1",
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": "test",
+      "problemMatcher": []
+    }
+  ]
+}

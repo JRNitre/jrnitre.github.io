@@ -1,0 +1,42 @@
+{
+  "Chapter chapter": {
+    "scope": "markdown",
+    "prefix": ["ch", "chapter"],
+    "body": ["## ${1:章节标题}", "", "$0"],
+    "description": "二级标题：在文章页成为带编号的章节"
+  },
+  "Chapter sub-heading": {
+    "scope": "markdown",
+    "prefix": ["sub"],
+    "body": ["### ${1:小节标题}", "", "$0"],
+    "description": "三级标题：挂在上一章节下面"
+  },
+  "Chapter code block": {
+    "scope": "markdown",
+    "prefix": ["code", "codeblock"],
+    "body": ["```${1:ts} title=\"${2:src/file.ts}\"", "$0", "```"],
+    "description": "带文件标题的 Expressive Code 代码块"
+  },
+  "Chapter typst figure": {
+    "scope": "markdown",
+    "prefix": ["typ", "typst"],
+    "body": ["```typst caption=\"${1:图注}\" alt=\"${2:替代文字}\"", "$0", "```"],
+    "description": "Typst 插图：构建时编译成深浅两套 SVG"
+  },
+  "Chapter image compare": {
+    "scope": "markdown",
+    "prefix": ["cmp", "compare"],
+    "body": [
+      "> [!compare] ${1:图注}",
+      "> ![${2:左图描述}](./figures/${3:left}.svg \"${4:左标签}\")",
+      "> ![${5:右图描述}](./figures/${6:right}.svg \"${7:右标签}\")"
+    ],
+    "description": "图片对比滑块：两张同尺寸图片，可拖动、可键盘操作"
+  },
+  "Chapter image": {
+    "scope": "markdown",
+    "prefix": ["img", "fig"],
+    "body": ["![${1:替代文字}](${2:./figures/image.svg})"],
+    "description": "普通图片，点击可放大"
+  }
+}

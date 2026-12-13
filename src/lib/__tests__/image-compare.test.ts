@@ -1,5 +1,6 @@
 import { createMarkdownProcessor } from '@astrojs/markdown-remark';
-import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import rehypeImageCompare from '../../../plugins/rehype/image-compare.mjs';
 import { UI } from '../../config/ui';
@@ -9,11 +10,28 @@ const processor = createMarkdownProcessor({
   syntaxHighlight: false,
 });
 const pair = '> ![左图](/before.webp)\n> ![右图](/after.webp)';
+/** A post-shaped sample: the demo Markdown, reduced to the parts this test covers. */
+const demo = [
+  '## 圆弧上的台阶',
+  '',
+  '> [!compare] 同一圆弧的分层示意。',
+  '> ![层高 0.32 mm，圆弧顶部有明显的宽台阶](./figures/layer-032.svg "0.32 mm")',
+  '> ![层高 0.08 mm，台阶更密、更贴近圆弧](./figures/layer-008.svg "0.08 mm")',
+  '',
+  '```md',
+  '> [!compare] 示例',
+  '> ![a](/a.png)',
+  '> ![b](/b.png)',
+  '```',
+  '',
+  '![层高 0.08 mm 的完整圆弧截面](./figures/layer-008.svg)',
+].join('\n');
+/** vfile needs an absolute path; the file itself does not have to exist. */
+const demoURL = pathToFileURL(join(process.cwd(), 'src', 'content', 'blog', 'fixture.md'));
 
 describe('Markdown comparisons', () => {
-  it('keeps local assets, labels and caption in the demo and leaves its code sample alone', async () => {
-    const fileURL = new URL('../../content/blog/image-compare-demo.md', import.meta.url);
-    const { code, metadata } = await (await processor).render(readFileSync(fileURL, 'utf8'), { fileURL });
+  it('keeps local assets, labels and caption, and leaves its code sample alone', async () => {
+    const { code, metadata } = await (await processor).render(demo, { fileURL: demoURL });
     expect(metadata.localImagePaths).toEqual(['./figures/layer-032.svg', './figures/layer-008.svg']);
     expect(code.match(/<figure class="image-compare">/g)).toHaveLength(1);
     expect(code.match(/<img /g)).toHaveLength(3);

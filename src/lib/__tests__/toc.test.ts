@@ -27,4 +27,13 @@ describe('buildChapters', () => {
     expect(padChapter(3)).toBe('03');
     expect(padChapter(12)).toBe('12');
   });
+
+  it('ignores the footnotes heading remark-gfm appends', () => {
+    const chapters = buildChapters([
+      { depth: 2, slug: 'first', text: 'First' },
+      { depth: 2, slug: 'footnote-label', text: 'Footnotes' },
+      { depth: 2, slug: 'second', text: 'Second' },
+    ]);
+    expect(chapters.map((c) => [c.no, c.slug])).toEqual([[1, 'first'], [2, 'second']]);
+  });
 });

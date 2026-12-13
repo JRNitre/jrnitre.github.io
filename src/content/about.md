@@ -1,19 +1,14 @@
-Hi, I'm Your Name. I build web applications and write about what I learn along the way: the bugs that took a day to find, the patterns that held up, and the ones that did not.
+JRNitre，记录嵌入式开发和 3D 打印里遇到的问题，以及最后是怎么解决的。
 
-This page is written in Markdown. Edit `src/content/about.md` to replace this text; the header above and the sections below it are generated from `src/config/site.ts` and your posts.
+## 这里写什么
 
-## What you will find here
+- **嵌入式**：单片机、外设、通信总线和调试过程。多数内容从一个具体的故障开始，而不是从数据手册开始。
+- **3D 打印**：切片参数、材料、结构设计和失败复盘。样件的照片往往比参数表更能说明问题。
 
-Long-form posts that explain one problem from start to finish, and series that build on each other. Every post is split into numbered chapters, so you can jump to the part you need and come back to it later.
+## 关于这个站
 
-## Now
+文章用编号章节组织，右侧目录可以随时跳到需要的那一节；站内搜索支持中文、代码片段和标签。所有内容都在构建时生成静态页面，不加载第三方字体或统计脚本。
 
-What you are working on or learning at the moment. A short list is enough:
+## 联系
 
-- Learning how databases plan queries
-- Rewriting a side project in Astro
-- Reading *Designing Data-Intensive Applications*
-
-## Get in touch
-
-The links above are the best way to reach me. Corrections are always welcome; if a post is wrong, I would rather fix it than leave it.
+GitHub 或邮件都可以。发现错误欢迎直接告诉我，我更愿意改掉而不是留着。
