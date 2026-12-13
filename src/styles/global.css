@@ -13,6 +13,13 @@
   unicode-range: U+2018-2019, U+201C-201D;
 }
 
+/* Keep the wide Vulkan wordmark intact across cover and thumbnail ratios. */
+img[src$="/vulkan-logo.svg"] {
+  object-fit: contain;
+  padding-inline: 8%;
+  background: #fff;
+}
+
 /* Element resets sit in the base layer so Tailwind utilities (utilities layer) override them. */
 @layer base {
   *, *::before, *::after { box-sizing: border-box; }
