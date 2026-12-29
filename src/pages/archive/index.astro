@@ -1,27 +1,15 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import NavRail from '../../components/rail/NavRail.astro';
-import HomeRightRail from '../../components/rail/HomeRightRail.astro';
-import FeedHeader from '../../components/home/FeedHeader.astro';
-import ArchiveTimeline from '../../components/post-list/ArchiveTimeline.astro';
-import ArchiveOverview from '../../components/post-list/ArchiveOverview.astro';
-import { getSortedPosts, getYearCounts } from '../../lib/posts';
 import { UI } from '../../config/ui';
-
-const [posts, years] = await Promise.all([getSortedPosts(), getYearCounts()]);
-const byYear = years.map(({ year, count }) => ({
-  year,
-  count,
-  posts: posts.filter((p) => p.dateText.startsWith(`${year}.`)),
-}));
+import Layout from '../../layouts/Layout.astro';
+import PostGrid from '../../components/post-list/PostGrid.astro';
+import { getUpdatedPosts } from '../../lib/posts';
+const posts = await getUpdatedPosts();
 ---
 
-<Layout variant="list" current="posts" title={UI.list.allPosts}>
-  <NavRail slot="left" />
-  <div class="px-4 pb-12 lg:px-10 wide:px-12">
-    <FeedHeader as="h1" title={UI.list.allPosts} />
-    <ArchiveOverview posts={posts} />
-    <ArchiveTimeline groups={byYear} />
-  </div>
-  <HomeRightRail slot="right" archiveOnly />
+<Layout current="posts" title={UI.island.posts}>
+  <header class="flex items-baseline justify-between mb-7">
+    <h1 class="text-3xl font-bold">{UI.island.posts}</h1>
+    <span class="text-sm text-fg-muted">{UI.island.order}</span>
+  </header>
+  <PostGrid posts={posts} />
 </Layout>

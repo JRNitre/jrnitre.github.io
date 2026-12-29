@@ -28,6 +28,7 @@ class ChapterWordmark extends HTMLElement {
 
   private async start(signal: AbortSignal): Promise<void> {
     const surface = this.querySelector<HTMLElement>('[data-wordmark-surface]');
+    const light = this.querySelector<SVGGElement>('[data-texture-light]');
     const canvas = this.querySelector('canvas');
     const word = this.dataset.wordmark;
     if (!surface || !canvas || !word || typeof Path2D !== 'function') return;
@@ -103,6 +104,10 @@ class ChapterWordmark extends HTMLElement {
         const bounds = surface.getBoundingClientRect();
         const x = pendingPointer.clientX - bounds.left;
         const y = pendingPointer.clientY - bounds.top;
+        if (light && pendingPointer.pointerType !== 'touch') {
+          light.style.setProperty('--x', x + 'px');
+          light.style.setProperty('--y', y + 'px');
+        }
         if (newPulse || Math.hypot(x - pointer.x, y - pointer.y) > 1.5) {
           pointer.x = x;
           pointer.y = y;

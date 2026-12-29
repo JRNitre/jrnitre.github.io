@@ -8,6 +8,8 @@
  */
 import { AUTHOR } from '../../config/site';
 import { UI } from '../../config/ui';
+import { getContributionYear } from '../../lib/contributions.server';
+import { GRID_PITCH, heroTexture } from '../../lib/hero-texture';
 
 interface BannerImage {
   src: string;
@@ -27,9 +29,11 @@ const variants = [
   { theme: 'dark', ...dark },
 ].filter((v) => v.src);
 const hasArt = variants.length > 0;
+const year = hasArt ? undefined : await getContributionYear();
+const texture = year ? heroTexture(year.days, year.platforms.map(p => p.snapshot?.counts)) : [];
 ---
 
-<div class:list={['hero', { plain: !hasArt }]}>
+<div class:list={['hero', { plain: !hasArt, textured: texture.length > 0 }]} style={`--grid-pitch:${GRID_PITCH}px`}>
   {!hasArt && <div class="pattern" aria-hidden="true" />}
   {
     variants.map((v) => (
@@ -43,6 +47,17 @@ const hasArt = variants.length > 0;
   }
   {hasArt && <div class="scrim" aria-hidden="true" />}
   <chapter-wordmark class="wordmark" data-wordmark={AUTHOR.name}>
+    {texture.length > 0 && (
+      <svg class="texture" width="100%" height="100%" aria-hidden="true" focusable="false">
+        <defs>
+          <g id="hero-ink">
+            {texture.map(({ alpha, path }) => <path fill="currentColor" opacity={alpha} d={path} />)}
+          </g>
+        </defs>
+        <use href="#hero-ink" x="100%" />
+        <g data-texture-light><use href="#hero-ink" x="100%" /></g>
+      </svg>
+    )}
     <div class="wordmark-surface" data-wordmark-surface role="group" aria-label={AUTHOR.name}>
       <span class="wordmark-fallback" aria-hidden="true">{AUTHOR.name}</span>
       <canvas class="wordmark-canvas" aria-hidden="true"></canvas>
@@ -89,9 +104,44 @@ const hasArt = variants.length > 0;
       linear-gradient(90deg, var(--color-border-muted) 1px, transparent 1px);
     background-size:
       100% 100%,
-      32px 32px,
-      32px 32px;
+      var(--grid-pitch) var(--grid-pitch),
+      var(--grid-pitch) var(--grid-pitch);
     mask-image: linear-gradient(90deg, transparent, #000 45%);
+  }
+  .texture {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    color: var(--color-hero-texture);
+    mask-image: radial-gradient(ellipse 78% 85% at 12% 100%, transparent, #000 95%);
+  }
+  .textured {
+    min-height: calc(7 * var(--grid-pitch) + 1px);
+  }
+  .textured .pattern {
+    background-position: right top;
+  }
+  [data-texture-light] {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .texture {
+      animation: reveal-texture 850ms var(--ease-standard);
+    }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    [data-texture-light] {
+      mask-image: radial-gradient(circle 125px at var(--x, -150px) var(--y, -150px), #000, transparent);
+      mask-origin: view-box;
+      transition: opacity 250ms var(--ease-standard);
+    }
+    .hero:hover [data-texture-light] {
+      opacity: 0.8;
+    }
+  }
+  @keyframes reveal-texture {
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
   .plain {
     border-bottom: 1px solid var(--color-border-muted);

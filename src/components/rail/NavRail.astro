@@ -2,7 +2,7 @@
 /**
  * Left rail shared by home, list and article pages.
  * Below 1024px only what the page opts into shows above its content (the menu already carries
- * navigation, categories and tags): the author row on the home page, the category bar where it
+ * navigation, categories and tags): the author row on paginated lists, the category bar where it
  * filters the page (home, category pages).
  */
 import AuthorBlock from './AuthorBlock.astro';
@@ -13,6 +13,7 @@ interface Props {
   variant?: 'full' | 'compact';
   currentCategory?: string;
   currentTags?: string[];
+  showAuthor?: boolean;
   /** Phones/tablets: show the author row above the page. */
   mobileAuthor?: boolean;
   /** Phones/tablets: show the sticky category bar above the page. */
@@ -25,6 +26,7 @@ const {
   variant = 'full',
   currentCategory,
   currentTags,
+  showAuthor = true,
   mobileAuthor = false,
   mobileCategories = false,
   allHref,
@@ -34,13 +36,13 @@ const {
 {
   variant === 'compact' ? (
     <div class="nav-rail nav-rail--compact">
-      <AuthorBlock variant="compact" />
+      {showAuthor && <AuthorBlock variant="compact" />}
       <CategoryNav current={currentCategory} listOnly />
       <TagCloud current={currentTags} compact />
     </div>
   ) : (
     <div class="nav-rail">
-      <AuthorBlock mobile={mobileAuthor} />
+      {showAuthor && <AuthorBlock mobile={mobileAuthor} />}
       <CategoryNav current={currentCategory} mobileBar={mobileCategories} allHref={allHref} />
       <TagCloud current={currentTags} />
     </div>

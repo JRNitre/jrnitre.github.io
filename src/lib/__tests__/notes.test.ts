@@ -1,15 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { NAV_ITEMS } from '../../components/layout/nav';
-import { UI } from '../../config/ui';
 import { groupNotes, monthId } from '../notes';
 
 const note = (id: string, pubDate: Date | string, tags: string[] = [], isDraft = false) =>
   ({ id, data: { pubDate, tags, isDraft } });
 
 describe('notes', () => {
-  it('places the notes page immediately after posts in both navigation menus', () => {
-    const index = NAV_ITEMS.findIndex(({ key }) => key === 'posts');
-    expect(NAV_ITEMS[index + 1]).toEqual({ key: 'notes', href: '/notes/', label: UI.nav.notes });
+  it('keeps retired notes out of navigation', () => {
+    expect(NAV_ITEMS.map(item=>item.href)).not.toContain('/notes/');
   });
 
   it('groups timestamps at the Shanghai year boundary and preserves date-only records', () => {

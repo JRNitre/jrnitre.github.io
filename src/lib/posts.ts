@@ -4,6 +4,7 @@
  */
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { SITE_SERIES } from '../config/site';
+import { writingStats } from './utils/readingTime';
 import {
   categoryHref,
   countBy,
@@ -24,6 +25,15 @@ export type { Count, Series };
 export { categoryHref, tagHref };
 
 let cache: Promise<Post[]> | undefined;
+let statsCache: Promise<ReturnType<typeof writingStats>> | undefined;
+
+/** Read each collection once per build, regardless of how many pages include the footer. */
+export function getWritingStats() {
+  if (statsCache) return statsCache;
+  const stats = getCollection('blog').then(posts => writingStats(posts, []));
+  if (!import.meta.env.DEV) statsCache = stats;
+  return stats;
+}
 
 /** Collection entries to publish: drafts (`isDraft: true`) show in `astro dev` only. */
 export function getPublishedEntries(): Promise<CollectionEntry<'blog'>[]> {
@@ -37,6 +47,12 @@ export function getSortedPosts(): Promise<Post[]> {
   const posts = getPublishedEntries().then((entries) => sortPosts(entries.map(toPost)));
   if (!import.meta.env.DEV) cache = posts;
   return posts;
+}
+
+/** The feed tracks revisions without changing series, RSS or previous/next order. */
+export async function getUpdatedPosts(): Promise<Post[]> {
+  const updated = (p: Post) => (p.updatedDate ?? p.pubDate).getTime();
+  return [...await getSortedPosts()].sort((a, b) => updated(b) - updated(a));
 }
 
 export async function getCategoryCounts(): Promise<Count[]> {

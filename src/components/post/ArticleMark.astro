@@ -1,0 +1,63 @@
+---
+import { execFileSync } from 'node:child_process';
+interface Props {
+  file?: string;
+}
+const { file } = Astro.props;
+let commit = '';
+if (file) {
+  try {
+    commit = execFileSync('git', ['log', '-1', '--format=%H', '--', file], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+  } catch {
+    /* Source archives can be built without Git. */
+  }
+}
+---
+
+<div class="article-mark mx-auto max-w-measure my-12">
+  <svg class="signature" aria-label="JRNitre" role="img" viewBox="0 0 185 78"
+    ><path
+      pathLength="1"
+      d="M7 32 Q29 13 46 12 Q33 63 13 67 Q-1 65 21 46 L55 35 M44 57 L62 9 C38 25 52 13 64 12 C92 8 71 32 50 33 Q78 57 75 47 L91 12 L97 45 L114 5 M110 35 Q100 51 117 34 L115 41 L131 17 L121 40 Q121 45 135 32 L132 40 Q142 24 145 31 Q140 39 151 33 Q161 25 150 28 Q133 46 178 28 M114 26 L115 24 M113 29 L139 24"
+      stroke="currentColor"
+      stroke-width="1.65"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      fill="none"></path></svg
+  >
+  {
+    commit && (
+      <a
+        class="text-sm text-fg-muted hover:text-accent"
+        href={'https://github.com/JRNitre/jrnitre.github.io/commit/' + commit}
+      >
+        Git · <code>{commit.slice(0, 7)}</code> ↗
+      </a>
+    )
+  }
+</div>
+<style>
+  .signature {
+    display: block;
+    width: 156px;
+    height: 72px;
+    color: var(--brand);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .signature.draw path {
+      stroke-dasharray: 1;
+      animation: draw 1.5s ease-in-out both;
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

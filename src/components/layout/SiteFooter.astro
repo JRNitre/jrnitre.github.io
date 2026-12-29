@@ -4,14 +4,16 @@
  */
 import { FOOTER } from '../../config/site';
 import { UI } from '../../config/ui';
+import { getWritingStats } from '../../lib/posts';
 
+const { total } = await getWritingStats();
 const year = new Date().getFullYear();
 const years = FOOTER.startYear && FOOTER.startYear < year ? `${FOOTER.startYear}–${year}` : `${year}`;
 const linkClass = 'underline hover:text-fg';
 ---
 
 <footer
-  class="flex flex-wrap justify-between gap-3 border-t border-line px-4 py-[18px] text-xs text-fg-muted lg:px-6"
+  class="flex flex-wrap justify-between gap-3 mx-auto max-w-[960px] mt-14 px-4 py-[18px] text-xs text-fg-muted lg:px-6"
 >
   <span>
     &copy; {years} {FOOTER.owner}{' '}
@@ -25,6 +27,8 @@ const linkClass = 'underline hover:text-fg';
       )
     }
   </span>
+  <span>{UI.count.words(total)}</span>
+  <a href="#main" class="hover:text-accent">{UI.island.top}</a>
   {
     FOOTER.license && (
       <span>

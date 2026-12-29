@@ -17,6 +17,51 @@ let cleanup: (() => void) | undefined;
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
+function initRevisions(root: HTMLElement, panel: HTMLElement) {
+  const button = panel.querySelector<HTMLButtonElement>('[data-revisions-toggle]');
+  const list = panel.querySelector<HTMLElement>('[data-revisions-list]');
+  if (!button || !list) return;
+
+  const desktop = window.matchMedia('(min-width: 1024px)');
+  const expanded = () => button.getAttribute('aria-expanded') === 'true';
+  const setExpanded = (open: boolean) => button.setAttribute('aria-expanded', String(open));
+  let manual = false;
+  let frame = 0;
+  const fit = () => {
+    frame = 0;
+    if (manual) return;
+    if (!desktop.matches) {
+      setExpanded(false);
+      return;
+    }
+    // The panel includes the chapter links, history heading and action buttons.
+    const style = getComputedStyle(root);
+    const available = parseFloat(style.maxHeight) - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+    const height = panel.getBoundingClientRect().height + (expanded() ? 0 : list.getBoundingClientRect().height);
+    setExpanded(height <= available);
+  };
+  const schedule = () => {
+    if (!manual && !frame) frame = requestAnimationFrame(fit);
+  };
+  const toggle = () => {
+    manual = true;
+    setExpanded(!expanded());
+  };
+  const observer = new ResizeObserver(schedule);
+  observer.observe(panel);
+  observer.observe(list);
+  window.addEventListener('resize', schedule);
+  button.addEventListener('click', toggle);
+  fit();
+
+  return () => {
+    if (frame) cancelAnimationFrame(frame);
+    observer.disconnect();
+    window.removeEventListener('resize', schedule);
+    button.removeEventListener('click', toggle);
+  };
+}
+
 export function initToc(): void {
   cleanup?.();
   cleanup = undefined;
@@ -32,6 +77,7 @@ export function initToc(): void {
     .filter((t): t is { link: HTMLAnchorElement; el: HTMLElement } => t.el !== null);
   const toggle = root.querySelector<HTMLButtonElement>('[data-toc-toggle]');
   const panel = root.querySelector<HTMLElement>('[data-toc-panel]');
+  const cleanupRevisions = panel && initRevisions(root, panel);
   const currentLabel = root.querySelector<HTMLElement>('[data-toc-current]');
   const counts = root.querySelectorAll<HTMLElement>('[data-toc-count]');
   const bar = root.querySelector<HTMLElement>('[data-toc-bar]');
@@ -175,15 +221,18 @@ export function initToc(): void {
     copyTimer = window.setTimeout(() => (copyLabel.textContent = UI.post.copyLink), 1500);
   };
 
-  update();
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll, { passive: true });
+  if (targets.length) {
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+  }
   toggle?.addEventListener('click', onToggle);
   document.addEventListener('keydown', onKey);
   root.addEventListener('click', onLinkClick);
   copyButton?.addEventListener('click', onCopy);
 
   cleanup = () => {
+    cleanupRevisions?.();
     window.removeEventListener('scroll', onScroll);
     window.removeEventListener('resize', onScroll);
     toggle?.removeEventListener('click', onToggle);

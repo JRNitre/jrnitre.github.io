@@ -1,0 +1,115 @@
+---
+import Icon from '../ui/Icon.astro';
+import { UI } from '../../config/ui';
+import { formatListDate } from '../../lib/posts-core';
+import type { Revision } from '../../lib/revisions';
+
+interface Props {
+  revisions: Revision[];
+  standalone: boolean;
+}
+
+const { revisions, standalone } = Astro.props;
+---
+
+<section class:list={['revisions', { standalone }]} data-pagefind-ignore>
+  <h2 class="m-0">
+    <button
+      type="button"
+      class="flex w-full items-center gap-2 text-xs text-fg-muted hover:text-fg"
+      aria-expanded="false"
+      aria-controls="post-revisions"
+      data-revisions-toggle
+    >
+      <span class="mr-auto font-semibold tracking-wide">{UI.post.revisions}</span>
+      <span class="tabular-nums">{revisions.length}</span>
+      <span class="arrow"><Icon name="chevron-down" size={14} /></span>
+    </button>
+  </h2>
+  <div id="post-revisions" class="history">
+    <ol data-revisions-list>
+      {revisions.map(({ version, date, changes }) => (
+        <li class="revision">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-2 font-mono text-xs">
+            <strong class="font-semibold text-fg">{version}</strong>
+            <time class="text-fg-muted" datetime={date.toISOString().slice(0, 10)}>{formatListDate(date)}</time>
+          </div>
+          <ul class="mt-1 text-fg-body">
+            {changes.map((change) => <li>{change}</li>)}
+          </ul>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .revisions {
+    padding-inline: 10px;
+  }
+  .revisions:not(.standalone) {
+    margin-top: var(--space-4);
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--color-border-muted);
+  }
+  button {
+    min-height: var(--touch-target);
+  }
+  .arrow {
+    display: inline-flex;
+    transition: transform var(--duration-base) var(--ease-standard);
+  }
+  button[aria-expanded='true'] .arrow {
+    transform: rotate(180deg);
+  }
+  /* Keep the inner list measurable even while it takes up no space in the panel. */
+  .revisions:has(button[aria-expanded='false']) .history {
+    height: 0;
+    overflow: clip;
+    visibility: hidden;
+  }
+  ol {
+    padding: var(--space-1) 0 var(--space-3);
+  }
+  .revision {
+    position: relative;
+    padding-left: var(--space-5);
+    overflow-wrap: anywhere;
+    font-size: var(--text-ui-sm);
+    line-height: var(--leading-normal);
+  }
+  .revision:not(:last-child) {
+    padding-bottom: var(--space-4);
+  }
+  .revision:not(:last-child)::before,
+  .revision::after {
+    content: '';
+    position: absolute;
+    top: 0.55rem;
+    left: 5px;
+  }
+  .revision:not(:last-child)::before {
+    height: 100%;
+    border-left: 1px solid var(--color-border-default);
+  }
+  .revision::after {
+    width: 9px;
+    height: 9px;
+    translate: -4px -50%;
+    border-radius: 50%;
+    border: 1px solid var(--color-fg-subtle);
+    background: var(--color-bg-default);
+  }
+  .revision:first-child::after {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+  }
+  @media (min-width: 1024px) {
+    button {
+      min-height: var(--space-8);
+    }
+    .revisions.standalone button {
+      align-items: baseline;
+    }
+  }
+</style>

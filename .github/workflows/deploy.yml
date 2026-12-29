@@ -3,6 +3,8 @@ name: Deploy Astro to GitHub Pages
 on:
   push:
     branches: [master]
+  schedule:
+    - cron: '17 16 * * *'
   workflow_dispatch:
 
 permissions:
@@ -19,6 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: actions/configure-pages@v5
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v5
@@ -26,7 +30,17 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - uses: actions/cache@v4
+        with:
+          path: .cache/contributions
+          key: contributions-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: contributions-v1-
       - run: pnpm build
+        env:
+          CONTRIBUTIONS_GITHUB_TOKEN: ${{ secrets.CONTRIBUTIONS_GITHUB_TOKEN }}
+          CONTRIBUTIONS_GITEA_TOKEN: ${{ secrets.CONTRIBUTIONS_GITEA_TOKEN }}
+          GITEA_URL: ${{ vars.GITEA_URL }}
+          GITEA_USERNAME: ${{ vars.GITEA_USERNAME }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

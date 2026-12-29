@@ -15,19 +15,20 @@ const updated =
   post.updatedDate && post.updatedDate.valueOf() !== post.pubDate.valueOf() ? formatLongDate(post.updatedDate) : undefined;
 ---
 
-<header class="mx-auto max-w-measure pt-6 lg:pt-12">
+<header class="mx-auto max-w-measure ">
   <nav aria-label={UI.nav.breadcrumb} class="flex gap-1.5 text-sm text-fg-muted">
     <a href="/archive/" class="hover:text-accent">{UI.list.posts}</a>
     <span aria-hidden="true">›</span>
     <a href={post.categoryHref} class="hover:text-accent">{post.category}</a>
   </nav>
-  <h1 data-pagefind-body class="m-0 mt-3 text-3xl font-bold leading-tight tracking-tight text-fg">{post.title}</h1>
+  <h1 data-pagefind-body class="m-0 mt-3 text-3xl lg:text-5xl font-bold leading-tight tracking-tight text-fg">{post.title}</h1>
   <div class="mt-5 flex flex-wrap items-center gap-2.5 text-sm text-fg-muted">
-    <img src={AUTHOR.avatar} alt="" width="32" height="32" class="h-8 w-8 rounded-full object-cover" />
     <b class="font-semibold text-fg">{AUTHOR.name}</b>
     <span aria-hidden="true">·</span>
     <time datetime={post.isoDate}>{post.longDate}</time>
     {updated && <span>{UI.post.updated(updated)}</span>}
+    <span aria-hidden="true">·</span>
+    <span class="tabular-nums">{UI.count.words(post.wordCount)}</span>
     <span aria-hidden="true">·</span>
     <span>{UI.post.readingTime(post.readingMinutes)}</span>
     {
@@ -38,5 +39,11 @@ const updated =
         </>
       )
     }
+    {post.revisions.length > 0 && (
+      <span class="inline-flex items-center gap-2.5">
+        <span aria-hidden="true">·</span>
+        <span class="break-all">{post.revisions[0].version}</span>
+      </span>
+    )}
   </div>
 </header>

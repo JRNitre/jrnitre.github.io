@@ -88,6 +88,12 @@
   --color-border-default: var(--palette-gray-300); /* column lines, header bottom, list headings */
   --color-border-muted: var(--palette-gray-150);   /* between list items and blocks inside a column */
   --color-accent: var(--palette-blue-600);
+  --color-hero-texture: var(--palette-indigo-500);
+  --color-activity-0: var(--palette-gray-100);
+  --color-activity-1: var(--palette-green-100);
+  --color-activity-2: var(--palette-green-200);
+  --color-activity-3: var(--palette-green-300);
+  --color-activity-4: var(--palette-green-400);
   --color-media-plate: var(--palette-gray-0);   /* white plate behind product cut-outs, same in both themes */
   --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.14); /* floating cards, e.g. archive preview */
   --color-surface-card: var(--palette-gray-0);   /* raised cards that sit on the page, e.g. archive reader */
@@ -127,6 +133,12 @@ html.dark {
   --color-border-default: var(--palette-tokyo-fg-gutter);
   --color-border-muted: var(--palette-tokyo-bg-highlight);
   --color-accent: var(--palette-tokyo-blue);
+  --color-hero-texture: var(--palette-indigo-300);
+  --color-activity-0: var(--palette-tokyo-bg-highlight);
+  --color-activity-1: var(--palette-green-night-100);
+  --color-activity-2: var(--palette-green-night-200);
+  --color-activity-3: var(--palette-green-night-300);
+  --color-activity-4: var(--palette-green-night-400);
   --color-media-plate: var(--palette-gray-0);
   --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.5);
   --color-surface-card: var(--palette-tokyo-bg-float); /* one step above the page background */

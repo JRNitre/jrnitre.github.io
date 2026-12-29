@@ -1,20 +1,27 @@
+/** Plain text from Markdown nodes. Count Han characters separately, but keep 3D, ESP32 and 0.16 together. */
 export function getWordCount(text: string): number {
-  if (!text) return 0;
-  const withoutHtml = text.replace(/<[^>]*>/g, ' ');
-  const withoutMarkdown = withoutHtml
-    .replace(/#{1,6}\s/g, '')
-    .replace(/\*\*([^*]+)\*\*/g, '$1')
-    .replace(/\*([^*]+)\*/g, '$1')
-    .replace(/`([^`]+)`/g, '$1')
-    .replace(/```[\s\S]*?```/g, '')
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-    .replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1')
-    .replace(/>\s/g, '')
-    .replace(/[-*+]\s/g, '')
-    .replace(/\d+\.\s/g, '');
-  const chineseChars = (withoutMarkdown.match(/[\u4e00-\u9fff]/g) || []).length;
-  const englishWords = (withoutMarkdown.match(/[a-zA-Z]+/g) || []).length;
-  return chineseChars + englishWords;
+  return text.match(/\p{Unified_Ideograph}|[\p{Script=Latin}\p{N}]+(?:[’'][\p{Script=Latin}]+|[.,]\p{N}+)*/gu)?.length ?? 0;
+}
+
+export interface WritingEntry {
+  body?: string;
+  rendered?: { metadata?: Record<string, unknown> };
+}
+
+export function entryWordCount(entry: WritingEntry): number {
+  const frontmatter = entry.rendered?.metadata?.frontmatter as { wordCount?: unknown } | undefined;
+  const count = frontmatter?.wordCount;
+  return typeof count === 'number' ? count : getWordCount(entry.body ?? '');
+}
+
+type DraftableEntry = WritingEntry & { data: { isDraft: boolean } };
+
+export function writingStats(posts: DraftableEntry[], notes: DraftableEntry[]) {
+  const sum = (entries: DraftableEntry[]) =>
+    entries.reduce((total, entry) => total + (entry.data.isDraft ? 0 : entryWordCount(entry)), 0);
+  const postWords = sum(posts);
+  const noteWords = sum(notes);
+  return { postWords, noteWords, total: postWords + noteWords };
 }
 
 export function getReadingTime(wordCount: number): number {

@@ -1,10 +1,9 @@
 #!/usr/bin/env node
 /**
- * Create a post or a note with frontmatter the content schema accepts, so writing starts at the
+ * Create a post with frontmatter the content schema accepts, so writing starts at the
  * body instead of at the metadata.
  *
  *   node scripts/new-content.mjs post
- *   node scripts/new-content.mjs note
  *
  * Flags:
  *   --check           print the categories and tags parsed from src/config/site.ts as JSON
@@ -30,7 +29,6 @@ const DEV_ORIGIN = 'http://localhost:4321';
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const CONTENT = {
   post: { dir: join(ROOT, 'src', 'content', 'blog'), url: (id) => `/post/${id}/` },
-  note: { dir: join(ROOT, 'src', 'content', 'notes'), url: (id) => `/notes/#note-${id}` },
 };
 
 /** `{ id: 'Writing', name: '写作' }` entries inside one `indexTerms([...])` call. */
@@ -120,9 +118,9 @@ function runCli(argv) {
         return;
       }
     }
-    else if (arg === 'post' || arg === 'note') options.kind = arg;
+    else if (arg === 'post') options.kind = arg;
     else if (arg === '--help' || arg === '-h') {
-      console.log('用法：node scripts/new-content.mjs [post|note] [--check] [--out-dir <dir>]');
+      console.log('用法：node scripts/new-content.mjs [post] [--check] [--out-dir <dir>]');
       return;
     } else {
       console.error(`未知参数：${arg}`);
@@ -225,11 +223,7 @@ function runCli(argv) {
 
     console.log(`\n已创建 ${relative(process.cwd(), file) || file}`);
     console.log(`预览 ${DEV_ORIGIN}${CONTENT[kind].url(id)}（先运行 npm.cmd run dev）`);
-    console.log(
-      kind === 'post'
-        ? '用 ## 分章，正文首段会自动成为摘要；写完把 isDraft 改成 false 即发布。'
-        : '把 isDraft 改成 false 即发布；日期时间取自 Asia/Shanghai。',
-    );
+    console.log('用 ## 分章，正文首段会自动成为摘要。写完把 isDraft 改成 false 即发布。');
     if (process.env.TERM_PROGRAM === 'vscode') {
       const command = process.platform === 'win32' ? 'code.cmd' : 'code';
       spawnSync(command, ['-r', file], { stdio: 'ignore', shell: process.platform === 'win32' });
@@ -285,27 +279,7 @@ function runCli(argv) {
     });
   }
 
-  async function createNote(now) {
-    console.log('新建随笔');
-    const title = await ask('标题（回车留空）：');
-    if (title === undefined) return console.error('已取消。');
-    console.log('标签（可留空，最多 3 个）：');
-    listChoices(tags);
-    const rawTags = await ask('标签序号或 ID，逗号分隔：', { validate: (value) => readTags(value, 0).error ?? '' });
-    if (rawTags === undefined) return console.error('已取消。');
-    const suffix = await ask('文件名后缀（回车只用日期，便于固定链接）：', {
-      validate: (value) => (value === '' || SLUG.test(value) ? '' : '只能用小写英文字母、数字和短横线。'),
-    });
-    if (suffix === undefined) return console.error('已取消。');
-
-    const base = suffix ? `${now.date}-${suffix}` : now.date;
-    const id = uniqueNoteId(base, existingIds(options.outDir || CONTENT.note.dir));
-    write({ kind: 'note', id, content: noteDocument({ ...now, title, tags: readTags(rawTags, 0).ids }) });
-  }
-
-  const now = shanghaiNow();
-  const run = options.kind === 'post' ? createPost : createNote;
-  run(now).finally(() => rl.close());
+  createPost(shanghaiNow()).finally(() => rl.close());
 }
 
 // Case-insensitive compare: Windows paths differ in case between the command line and disk.

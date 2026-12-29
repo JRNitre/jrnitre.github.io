@@ -2,6 +2,7 @@ import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 import { CATEGORIES, TAGS } from './config/site';
+import { checkRevisions, revisionsSchema } from './lib/revisions';
 
 // The content files always reference IDs. Changing a display name needs no migration.
 const categoryId = z.enum([...CATEGORIES.keys()], { error: '请填写 src/config/site.ts 中已注册的分类 ID' });
@@ -18,21 +19,12 @@ const blog = defineCollection({
     // Transform string to Date object
     pubDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),
+    revisions: revisionsSchema,
     heroImage: z.string().optional(),
     tags: tagIds.min(1).max(3).refine(unique, '文章中不能重复使用同一个标签 ID'),
     isDraft: z.boolean().default(false),
     category: categoryId,
-  }),
+  }).superRefine(checkRevisions),
 });
 
-const notes = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/notes' }),
-  schema: z.object({
-    pubDate: z.union([z.iso.date(), z.iso.datetime({ offset: true }), z.date()]),
-    title: z.string().trim().optional(),
-    tags: tagIds.refine(unique, '随笔中不能重复使用同一个标签 ID').default([]),
-    isDraft: z.boolean().default(false),
-  }),
-});
-
-export const collections = { blog, notes };
+export const collections = { blog };

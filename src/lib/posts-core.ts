@@ -4,19 +4,20 @@
  */
 import { CATEGORIES, SITE_CONFIG, TAGS } from '../config/site';
 import { LOCALE } from '../config/ui';
+import type { Revision } from './revisions';
 import { toPathSegment } from './utils/path';
-import { getReadingTime, getWordCount } from './utils/readingTime';
+import { entryWordCount, getReadingTime, type WritingEntry } from './utils/readingTime';
 import { excerptFromBody } from './utils/excerpt';
 
 /** Minimal shape of a blog collection entry that the helpers need. */
-export interface PostSource {
+export interface PostSource extends WritingEntry {
   id: string;
-  body?: string;
   data: {
     title: string;
     description?: string;
     pubDate: Date;
     updatedDate?: Date;
+    revisions?: Revision[];
     heroImage?: string;
     tags: string[];
     category: string;
@@ -36,11 +37,13 @@ export interface Post<E extends PostSource = PostSource> {
   tags: string[];
   pubDate: Date;
   updatedDate?: Date;
+  revisions: Revision[];
   /** YYYY.MM.DD, used in lists. */
   dateText: string;
   /** Long date in the UI locale ("November 1, 2026"), used on the article page. */
   longDate: string;
   isoDate: string;
+  wordCount: number;
   readingMinutes: number;
   cover?: string;
   entry: E;
@@ -86,6 +89,13 @@ export function toPost<E extends PostSource>(entry: E): Post<E> {
   const categoryId = data.category.trim();
   const tagIds = data.tags.map((t) => t.trim()).filter(Boolean);
   const cover = data.heroImage?.trim() || undefined;
+  const wordCount = entryWordCount(entry);
+  // Stable sort after reversing a copy puts the last entry first on the same day.
+  const revisions = [...(data.revisions ?? [])].reverse().sort((a, b) => b.date.getTime() - a.date.getTime());
+  const latest = revisions[0]?.date;
+  const dateText = formatListDate(data.pubDate);
+  // A revision has day precision. Preserve the exact publication time on day one.
+  const modified = latest && formatListDate(latest) === dateText ? data.pubDate : latest;
   return {
     slug: entry.id,
     url: `/post/${entry.id}/`,
@@ -97,11 +107,13 @@ export function toPost<E extends PostSource>(entry: E): Post<E> {
     tagIds,
     tags: tagIds.map((id) => TAGS.get(id) ?? id),
     pubDate: data.pubDate,
-    updatedDate: data.updatedDate,
-    dateText: formatListDate(data.pubDate),
+    updatedDate: modified ?? data.updatedDate,
+    revisions,
+    dateText,
     longDate: formatLongDate(data.pubDate),
     isoDate: data.pubDate.toISOString(),
-    readingMinutes: getReadingTime(getWordCount(entry.body ?? '')),
+    wordCount,
+    readingMinutes: getReadingTime(wordCount),
     cover,
     entry,
   };

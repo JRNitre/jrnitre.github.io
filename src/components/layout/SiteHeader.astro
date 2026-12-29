@@ -1,226 +1,320 @@
 ---
-/**
- * Sticky glass header. From 1024px it becomes a grid whose segments line up with
- * the rails below (same data-left / data-right contract as the shell).
- */
-import ThemeToggle from '../ThemeToggle';
-import SearchButton from './SearchButton.astro';
-import ReadingProgress from './ReadingProgress.astro';
-import { SITE_TITLE } from '../../config/site';
-import type { NavKey, RailLeft, RailRight } from './nav';
-import { NAV_ITEMS } from './nav';
 import { UI } from '../../config/ui';
-
+import type { NavKey } from './nav';
+import Icon from '../ui/Icon.astro';
+import { getUpdatedPosts } from '../../lib/posts';
 interface Props {
-  left: RailLeft;
-  right: RailRight;
   current?: NavKey;
-  progress?: boolean;
+  articleTitle?: string;
 }
-
-const { left, right, current, progress = false } = Astro.props;
+const { current, articleTitle } = Astro.props;
+const links = [
+  { label: UI.island.posts, href: '/archive/', active: current === 'posts' },
+  {
+    label: UI.island.index,
+    href: '/archive/tag/',
+    active: current === 'tags' || current === 'category',
+  },
+  { label: UI.island.about, href: '/about/', active: current === 'about' },
+];
+const posts = (await getUpdatedPosts()).map(
+  ({ slug, title, description, category, tags, categoryId, tagIds, dateText }) => ({
+    slug,
+    title,
+    description,
+    category,
+    tags,
+    categoryId,
+    tagIds,
+    date: dateText,
+  })
+);
 ---
 
-<header class="hdr glass" data-left={left} data-right={right}>
-  <div class="hdr-brand">
-    <a href="/" class="brand">{SITE_TITLE}</a>
-  </div>
-  <div class="hdr-nav">
-    <a href="/" class="brand brand-inline">{SITE_TITLE}</a>
-    <nav class="links" aria-label={UI.nav.label}>
+<header id="top" data-posts={JSON.stringify(posts)}>
+  <nav aria-label={UI.island.navigation}>
+    <a href="/" class="identity" aria-label={UI.island.home}
+      ><img src="/avatar.svg" width="34" height="34" alt="" /></a
+    >
+    <div class="flex mainlinks">
       {
-        NAV_ITEMS.map((item) => (
-          <a href={item.href} aria-current={item.key === current ? 'page' : undefined}>
-            {item.label}
+        links.map((link) => (
+          <a href={link.href} aria-current={link.active ? 'page' : undefined}>
+            {link.label}
           </a>
         ))
       }
-    </nav>
-  </div>
-  <div class="hdr-acts">
-    <SearchButton />
-    <ThemeToggle client:load />
-    <button
-      type="button"
-      class="menu-btn"
-      aria-label={UI.nav.openMenu}
-      aria-expanded="false"
-      aria-controls="mobile-menu"
-      data-menu-toggle
+    </div>
+    <button class="hamb" aria-controls="mobile-links" aria-expanded="false"
+      >{links.find((l) => l.active)?.label ?? UI.island.menu} <Icon name="menu" /></button
     >
-      <span class="burger" aria-hidden="true"><span></span><span></span></span>
-    </button>
+    {
+      articleTitle && (
+        <button class="brief" aria-label={UI.island.expand}>
+          <>
+            <span>{articleTitle}</span>
+            <span id="pct">0%</span>
+          </>
+        </button>
+      )
+    }
+  </nav>
+  <div class="finder" role="search">
+    <button
+      data-search
+      title="Ctrl / ⌘ K"
+      aria-label={UI.island.search}
+      aria-controls="results"
+      aria-expanded="false"><Icon name="search" size={19} /></button
+    >
+    <input
+      id="query"
+      aria-label={UI.island.search}
+      placeholder={UI.island.placeholder}
+      autocomplete="off"
+    />
+    <button data-act="clear" aria-label={UI.island.close}><Icon name="close" size={19} /></button>
   </div>
-  {progress && <ReadingProgress />}
+  <div id="results" aria-live="polite"></div>
+  <div id="mobile-links" hidden>{links.map((link) => <a href={link.href}>{link.label}</a>)}</div>
 </header>
-
 <style>
-  .hdr {
-    --hdr-left: 0px;
-    --hdr-right: auto;
-    position: relative;
-    height: var(--header-height);
+  #top {
+    --size: 46px;
+    --gap: 10px;
+    position: fixed;
+    inset: 32px 0 auto;
+    margin: auto;
+    width: min(304px, 100vw - 24px);
+    display: flex;
+    gap: var(--gap);
+    z-index: var(--z-header);
+    color: var(--nav-ink);
+    font: 500 14px var(--font-sans);
+  }
+  nav,
+  .finder,
+  #results {
+    background:
+      linear-gradient(180deg, #ffffff09, transparent 48%, #00000012), rgb(27 31 36 / 0.86);
+    border: 0;
+    box-shadow:
+      0 2px 5px #0003,
+      0 10px 28px #00000030;
+    -webkit-backdrop-filter: blur(24px) saturate(115%);
+    backdrop-filter: blur(24px) saturate(115%);
+  }
+  nav,
+  .finder {
+    height: var(--size);
+    border-radius: 999px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 0 var(--space-2) 0 var(--space-4);
-    border-bottom: 1px solid var(--color-border-default);
-  }
-  .brand {
-    font-size: var(--text-ui);
-    font-weight: 600;
-    letter-spacing: -0.2px;
-    color: var(--color-fg-default);
+    overflow: hidden;
     white-space: nowrap;
   }
-  .hdr-brand {
-    display: flex;
-    align-items: center;
+  nav {
+    flex: 1;
+    min-width: 0;
   }
-  .hdr-nav,
-  .brand-inline {
-    display: none;
+  nav a,
+  nav button,
+  .finder button {
+    height: calc(var(--size) - 8px);
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
   }
-  .links {
-    display: flex;
-    gap: var(--space-7);
-    font-size: var(--text-sm);
-    color: var(--color-fg-muted);
-  }
-  .links a {
-    transition: color var(--duration-fast);
-  }
-  .links a:hover,
-  .links a[aria-current='page'] {
-    color: var(--color-fg-default);
-  }
-  .links a[aria-current='page'] {
+  nav .mainlinks,
+  nav .hamb {
+    font-size: 16px;
     font-weight: 600;
   }
-  .hdr-acts {
+  nav a[aria-current],
+  nav a:hover,
+  nav button:hover,
+  .finder button:hover {
+    color: var(--head);
+    background: #ffffff0e;
+  }
+  nav .identity,
+  .finder button {
+    flex: 0 0 var(--size);
+    height: 100%;
+    color: var(--head);
+  }
+  .identity img {
+    width: 34px;
+    height: 34px;
+  }
+  nav .mainlinks {
     display: flex;
-    align-items: center;
-    gap: var(--space-1);
+    flex: 1;
+    gap: 1px;
+    padding-right: 5px;
   }
-  .menu-btn {
-    width: var(--touch-target);
-    height: var(--touch-target);
+  .mainlinks a {
+    flex: 1;
+    min-width: 40px;
+  }
+  nav :is(.mainlinks, .hamb, .brief) {
+    transition: opacity 0.16s;
+  }
+  nav .brief,
+  nav .hamb,
+  nav.compact .mainlinks,
+  nav.compact .hamb {
+    display: none;
+  }
+  nav.compact .brief {
     display: flex;
+    flex: 1;
+    min-width: 0;
+    gap: 10px;
     align-items: center;
-    justify-content: center;
-    border: 0;
-    border-radius: var(--radius-full);
-    background: transparent;
-    color: var(--color-fg-default);
+    padding: 0 12px 0 4px;
   }
-  .menu-btn:hover {
-    background: var(--color-bg-muted);
+  #top {
+    --spring: cubic-bezier(0.28, 0.8, 0.32, 1.025);
   }
-  /* Two bars (the menu icon) that rotate into an X when the menu is open. */
-  .burger {
-    position: relative;
-    width: 18px;
-    height: 12px;
+  @supports (transition-timing-function: linear(0, 1)) {
+    #top {
+      --spring: linear(0, 0.065 8%, 0.34 20%, 0.7 34%, 0.93 48%, 1.009 64%, 0.996 83%, 1);
+    }
   }
-  .burger span {
-    position: absolute;
-    left: 0;
-    width: 100%;
-    height: 2px;
-    border-radius: 2px;
-    background: currentColor;
+  @supports (corner-shape: superellipse(1.22)) {
+    nav,
+    .finder {
+      corner-shape: round;
+    }
+    #top:not(.searching) nav,
+    #top.searching .finder {
+      corner-shape: superellipse(1.22);
+    }
+  }
+  nav {
+    transition: corner-shape 0.46s var(--ease);
+  }
+  .finder {
+    width: var(--size);
     transition:
-      top var(--duration-base) var(--ease-standard),
-      transform var(--duration-base) var(--ease-standard);
+      width 0.46s var(--spring),
+      corner-shape 0.46s var(--ease),
+      background-color 0.2s;
   }
-  .burger span:first-child {
-    top: 1px;
+  #top.searching {
+    animation: island-gap 0.46s ease-in-out;
   }
-  .burger span:last-child {
-    top: 9px;
+  @keyframes island-gap {
+    35% {
+      gap: calc(var(--gap) - 3px);
+    }
+    70% {
+      gap: calc(var(--gap) - 2px);
+    }
   }
-  .menu-btn[aria-expanded='true'] .burger span {
-    top: 5px;
+  #top.searching .finder {
+    width: calc(100% - var(--size) - var(--gap));
   }
-  .menu-btn[aria-expanded='true'] .burger span:first-child {
-    transform: rotate(45deg);
+  .searching nav > :not(.identity) {
+    opacity: 0;
+    pointer-events: none;
   }
-  .menu-btn[aria-expanded='true'] .burger span:last-child {
-    transform: rotate(-45deg);
+  #query {
+    flex: 1;
+    min-width: 0;
+    font-size: 16px;
+    outline: none;
+  }
+  #query::placeholder {
+    color: var(--sub);
+    font-size: 14px;
+  }
+  .finder:focus-within {
+    background-color: rgb(34 39 45 / 0.9);
+  }
+  #top :is(button, a):focus-visible {
+    outline-offset: -4px;
+  }
+  .finder :is(input, [data-act='clear']) {
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .searching .finder :is(input, [data-act='clear']) {
+    visibility: visible;
+    opacity: 1;
+    transition-delay: 0.1s;
+  }
+  #results {
+    position: absolute;
+    top: calc(100% + 10px);
+    width: 100%;
+    padding: 8px;
+    border-radius: 20px;
+    max-height: 55svh;
+    overflow: auto;
+  }
+  #results:empty {
+    display: none;
+  }
+  .brief span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brief span:last-child {
+    font: 13px var(--mono);
+    color: var(--gold);
   }
 
-  @media (min-width: 1024px) {
-    .hdr {
-      display: grid;
-      grid-template-columns: var(--hdr-left) minmax(0, 1fr) var(--hdr-right);
-      padding: 0;
+  #mobile-links {
+    position: absolute;
+    top: calc(100% + 10px);
+    width: 100%;
+    padding: 10px;
+    border-radius: 20px;
+    background: var(--float);
+    box-shadow: 0 8px 24px #0004;
+  }
+  #mobile-links a {
+    display: block;
+    padding: 10px 16px;
+  }
+  @media (max-width: 767.98px) {
+    #top {
+      top: 21px;
+      --size: 44px;
+      --gap: 8px;
     }
-    /* Each segment sets its own display so the brand can stay hidden without overrides. */
-    .hdr > div {
-      height: 100%;
+    nav .hamb {
+      display: flex;
+      flex: 1;
+      justify-content: center;
       align-items: center;
-      min-width: 0;
+      gap: 8px;
+      margin-right: 6px;
     }
-    .hdr-brand {
-      grid-column: 1;
-      display: none;
-      padding: 0 var(--space-6);
-      border-right: 1px solid var(--color-border-default);
-    }
-    .hdr-nav {
-      grid-column: 2;
-      display: flex;
-      gap: var(--space-10);
-      padding: 0 var(--space-8);
-    }
-    .brand-inline {
-      display: inline;
-    }
-    .hdr-acts {
-      grid-column: 3;
-      gap: 6px;
-      padding: 0 var(--space-3);
-    }
-    .menu-btn {
+    nav .mainlinks {
       display: none;
     }
-
-    .hdr[data-left='lg'] {
-      --hdr-left: var(--rail-left-width);
+    #top {
+      transition: width 0.46s var(--spring);
     }
-    .hdr[data-left='lg'] .hdr-brand {
-      display: flex;
-    }
-    .hdr[data-left='lg'] .brand-inline {
-      display: none;
-    }
-    .hdr[data-right='toc'] {
-      --hdr-right: var(--toc-width);
-    }
-    .hdr[data-right='toc'] .hdr-acts {
-      justify-content: space-between;
-      padding: 0 var(--space-3) 0 var(--space-5);
-      border-left: 1px solid var(--color-border-default);
+    #top:not(.searching) {
+      width: min(214px, 100vw - 24px);
     }
   }
-
-  @media (min-width: 1440px) {
-    .hdr[data-left='wide'] {
-      --hdr-left: var(--rail-left-width);
-    }
-    .hdr[data-left='wide'] .hdr-brand {
-      display: flex;
-    }
-    .hdr[data-left='wide'] .brand-inline {
+  @media (min-width: 768px) {
+    #mobile-links {
       display: none;
     }
-    .hdr[data-right='rail'] {
-      --hdr-right: var(--rail-right-width);
-    }
-    .hdr[data-right='rail'] .hdr-acts {
-      justify-content: space-between;
-      padding: 0 var(--space-3) 0 var(--space-5);
-      border-left: 1px solid var(--color-border-default);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #top,
+    #top.searching,
+    #top * {
+      transition: none;
+      animation: none;
     }
   }
 </style>

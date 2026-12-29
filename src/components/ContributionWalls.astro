@@ -1,0 +1,211 @@
+---
+import { SiGitea } from 'react-icons/si';
+import Icon from './ui/Icon.astro';
+import SectionLabel from './ui/SectionLabel.astro';
+import { UI } from '../config/ui';
+import { activityLevel, calendarLayout } from '../lib/contributions';
+import { getContributionYear } from '../lib/contributions.server';
+
+const labels = UI.about;
+const { days, platforms } = await getContributionYear();
+const { offset, weeks, months } = calendarLayout(days);
+const walls = platforms.map(({ name, snapshot }) => {
+  const values = days.map(date => snapshot?.counts[date]);
+  const total = values.reduce<number>((sum, n) => sum + (n ?? 0), 0);
+  const last = values.findLastIndex(value => value !== undefined);
+  return { name, values, total, last, updated: snapshot?.updated.slice(0, 10) };
+});
+---
+
+<contribution-walls class="mt-8 block border-t border-line-muted pt-6">
+  <SectionLabel as="h2" text={labels.activity}>
+    <span slot="after" class="text-xs text-fg-muted">{labels.period}</span>
+  </SectionLabel>
+  <div class="viewport" style={`--weeks:${weeks}`}>
+    {walls.map(({ name, values, total, last, updated }) => (
+      <section aria-label={name}>
+        <div class="summary">
+          <h3>
+            {name === 'GitHub' ? <Icon name="github" size={17} /> : <SiGitea size={18} aria-hidden="true" />}
+            {name}
+          </h3>
+          <span>
+            {last >= 0 && updated && updated !== days[days.length - 1] && (
+              <small>{labels.asOf(updated)}</small>
+            )}
+            {last >= 0 ? labels.contributions(total) : labels.unavailable}
+          </span>
+        </div>
+        <div class="calendar" class:list={{ unavailable: last < 0 }}>
+          <div class="months" aria-hidden="true">
+            {months.map(({ column, month }) => (
+              <span style={`grid-column:${column + 1} / span 3`}>{labels.month(month)}</span>
+            ))}
+          </div>
+          <div class="weekdays" aria-hidden="true">
+            {[1, 3, 5].map(day => <span style={`grid-row:${day + 1}`}>{labels.weekdays[day]}</span>)}
+          </div>
+          <div class="cells" role="group" aria-label={labels.navigate} aria-hidden={last < 0 ? 'true' : undefined}>
+            {values.map((value, i) => (
+              <button type="button" data-level={activityLevel(value)} data-index={i}
+                disabled={value === undefined} tabindex={i === last ? 0 : -1}
+                aria-label={days[i] + ' · ' + (value === undefined ? labels.unknown : labels.contributions(value))}
+                style={i === 0 ? `grid-row:${offset + 1}` : undefined}></button>
+            ))}
+          </div>
+        </div>
+      </section>
+    ))}
+  </div>
+  <div class="legend" aria-hidden="true">
+    {labels.less}
+    {[0, 1, 2, 3, 4].map(level => <span data-level={level}></span>)}
+    {labels.more}
+  </div>
+  <div class="detail" hidden aria-hidden="true"></div>
+</contribution-walls>
+
+<script>
+  class ContributionWalls extends HTMLElement {
+    private controller?: AbortController;
+    disconnectedCallback() { this.controller?.abort(); }
+
+    connectedCallback() {
+      this.controller = new AbortController();
+      const { signal } = this.controller;
+      const viewport = this.querySelector<HTMLElement>('.viewport')!;
+      const detail = this.querySelector<HTMLElement>('.detail')!;
+      const rows = Array.from(this.querySelectorAll('section'), section => ({
+        name: section.getAttribute('aria-label'),
+        cells: section.querySelectorAll<HTMLButtonElement>('button'),
+      }));
+      viewport.scrollLeft = viewport.scrollWidth;
+      let highlighted: HTMLButtonElement[] = [];
+      const clear = () => {
+        highlighted.forEach(cell => cell.removeAttribute('data-active'));
+        detail.hidden = true;
+      };
+      const show = (cell: HTMLButtonElement) => {
+        clear();
+        const index = Number(cell.dataset.index);
+        highlighted = rows.map(row => row.cells[index]);
+        const lines = rows.map(({ name }, i) => {
+          const item = highlighted[i];
+          item.setAttribute('data-active', '');
+          const [date, count] = item.getAttribute('aria-label')!.split(' · ');
+          return (i === 0 ? date + '\n' : '') + name + '   ' + count;
+        });
+        detail.textContent = lines.join('\n');
+        detail.hidden = false;
+        const bounds = this.getBoundingClientRect();
+        const rect = cell.getBoundingClientRect();
+        const x = rect.left - bounds.left + rect.width / 2 - detail.offsetWidth / 2;
+        detail.style.left = Math.max(0, Math.min(x, bounds.width - detail.offsetWidth)) + 'px';
+        detail.style.top = rect.top - bounds.top - detail.offsetHeight - 7 + 'px';
+      };
+      for (const event of ['pointerover', 'focusin', 'click']) {
+        viewport.addEventListener(event, e => {
+          if (e.target instanceof HTMLButtonElement && !e.target.disabled) show(e.target);
+          else clear();
+        }, { signal });
+      }
+      for (const event of ['pointerleave', 'focusout']) {
+        viewport.addEventListener(event, clear, { signal });
+      }
+      viewport.addEventListener('scroll', () => {
+        const focused = viewport.querySelector('button:focus-visible');
+        if (focused instanceof HTMLButtonElement) show(focused);
+        else clear();
+      }, { signal });
+      viewport.addEventListener('keydown', e => {
+        if (e.key === 'Escape') return clear();
+        if (!(e.target instanceof HTMLButtonElement)) return;
+        const move: Record<string, number> = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 };
+        if (!Object.hasOwn(move, e.key)) return;
+        e.preventDefault();
+        const next = e.target.parentElement!.children[Number(e.target.dataset.index) + move[e.key]];
+        if (next instanceof HTMLButtonElement && !next.disabled) {
+          e.target.tabIndex = -1;
+          next.tabIndex = 0;
+          next.focus();
+        }
+      }, { signal });
+    }
+  }
+  if (!customElements.get('contribution-walls')) customElements.define('contribution-walls', ContributionWalls);
+</script>
+
+<style>
+  contribution-walls {
+    position: relative;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-fg-muted);
+    font-size: var(--text-xs);
+  }
+  .viewport { overflow-x: auto; scrollbar-width: thin; }
+  section + section { margin-top: var(--space-5); }
+  .summary, h3, .legend { display: flex; align-items: center; }
+  .summary {
+    position: sticky;
+    left: 0;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin: var(--space-1) 0 var(--space-2);
+    text-align: right;
+  }
+  h3 { margin: 0; gap: var(--space-2); font-size: var(--text-sm); font-weight: 600; color: var(--color-fg-default); }
+  small { font-size: inherit; margin-right: var(--space-2); display: inline-block; }
+  .calendar {
+    --gap: 3px;
+    display: grid;
+    grid-template-columns: 1.5rem 1fr;
+    min-width: 39rem;
+    padding: 0 2px 2px;
+    row-gap: var(--space-1);
+  }
+  .months, .cells {
+    grid-column: 2;
+    display: grid;
+    grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+    gap: var(--gap);
+  }
+  .months { white-space: nowrap; }
+  .weekdays, .cells {
+    grid-row: 2;
+    grid-template-rows: repeat(7, 1fr);
+    gap: var(--gap);
+  }
+  .weekdays { display: grid; align-items: center; line-height: 0; }
+  .cells { grid-auto-flow: column; }
+  [data-level] {
+    aspect-ratio: 1;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 2px;
+    background: var(--color-activity-0);
+  }
+  [data-level="1"] { background: var(--color-activity-1); }
+  [data-level="2"] { background: var(--color-activity-2); }
+  [data-level="3"] { background: var(--color-activity-3); }
+  [data-level="4"] { background: var(--color-activity-4); }
+  [data-level="unknown"] { background: transparent; box-shadow: inset 0 0 0 1px var(--color-border-muted); }
+  .unavailable .cells { opacity: 0.65; }
+  button:enabled { cursor: crosshair; }
+  button[data-active], button:focus-visible { outline: 1.5px solid var(--color-fg-default); outline-offset: 1px; }
+  .legend { margin-top: var(--space-2); justify-content: end; gap: var(--space-1); }
+  .legend span { width: 0.68rem; }
+  .detail {
+    position: absolute;
+    pointer-events: none;
+    z-index: var(--z-overlay);
+    background: var(--color-surface-card);
+    color: var(--color-fg-body);
+    border: 1px solid var(--color-border-muted);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-popover);
+    padding: var(--space-2) var(--space-3);
+    white-space: pre;
+    line-height: var(--leading-normal);
+  }
+</style>

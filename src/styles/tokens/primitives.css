@@ -15,6 +15,18 @@
   --palette-gray-700: #424245;
   --palette-gray-900: #1d1d1f;
   --palette-blue-600: #0066cc;
+  --palette-indigo-500: #536be6;
+  --palette-indigo-300: #94a8ff;
+
+  /* Shared contribution scale */
+  --palette-green-100: #9be9a8;
+  --palette-green-200: #40c463;
+  --palette-green-300: #30a14e;
+  --palette-green-400: #216e39;
+  --palette-green-night-100: #0e4429;
+  --palette-green-night-200: #006d32;
+  --palette-green-night-300: #26a641;
+  --palette-green-night-400: #39d353;
 
   /* Tokyo Night (night variant) */
   --palette-tokyo-bg: #1a1b26;

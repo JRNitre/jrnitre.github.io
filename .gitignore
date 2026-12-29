@@ -2,6 +2,7 @@
 dist/
 # generated types
 .astro/
+.cache/contributions/
 
 # dependencies
 node_modules/

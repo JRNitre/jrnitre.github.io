@@ -14,8 +14,7 @@
     "astro": "astro",
     "test": "vitest run",
     "new": "node scripts/new-content.mjs",
-    "new:post": "node scripts/new-content.mjs post",
-    "new:note": "node scripts/new-content.mjs note"
+    "new:post": "node scripts/new-content.mjs post"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",

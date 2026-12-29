@@ -2,28 +2,31 @@
 /**
  * Chapter TOC. From 1024px: sticky right column with progress, chapter list and actions.
  * Below 1024px: sticky glass bar showing the current chapter that expands into the list.
- * Renders nothing for articles with fewer than two h2 chapters.
+ * Articles with fewer than two chapters can still show a standalone revision history.
  * Behaviour: src/scripts/toc.ts.
  */
-import type { MarkdownHeading } from 'astro';
 import Icon from '../ui/Icon.astro';
 import SectionLabel from '../ui/SectionLabel.astro';
-import { buildChapters, padChapter } from '../../lib/toc';
+import PostRevisions from './PostRevisions.astro';
+import { type Chapter, padChapter } from '../../lib/toc';
+import type { Revision } from '../../lib/revisions';
 import { UI } from '../../config/ui';
 
 interface Props {
-  headings: MarkdownHeading[];
+  chapters: Chapter[];
+  revisions: Revision[];
 }
 
-const chapters = buildChapters(Astro.props.headings);
+const { chapters, revisions } = Astro.props;
 const total = chapters.length;
-const first = chapters[0];
+const hasToc = total >= 2;
+const first = hasToc ? chapters[0] : undefined;
 ---
 
 {
-  total >= 2 && (
+  (hasToc || revisions.length > 0) && (
     <div class="toc" data-toc data-total={total}>
-      <button type="button" class="toc-bar" aria-expanded="false" aria-controls="toc-panel" data-toc-toggle>
+      {first && <button type="button" class="toc-bar" aria-expanded="false" aria-controls="toc-panel" data-toc-toggle>
         <Icon name="list" size={16} />
         <span class="cur" data-toc-current>
           {padChapter(first.no)} · {first.text}
@@ -32,10 +35,10 @@ const first = chapters[0];
           1 / {total}
         </span>
         <span class="chev text-fg-muted"><Icon name="chevron-down" size={14} /></span>
-      </button>
+      </button>}
 
-      <div id="toc-panel" class="toc-panel" data-toc-panel>
-        <div class="toc-head">
+      <div id="toc-panel" class:list={['toc-panel', { standalone: !hasToc }]} data-toc-panel>
+        {hasToc && <div class="toc-head">
           <SectionLabel as="h2" text={UI.post.toc}>
             <span slot="after" class="text-xs tabular-nums text-fg-muted" data-toc-count>
               1 / {total}
@@ -52,9 +55,9 @@ const first = chapters[0];
           >
             <span class="block h-full w-0 bg-accent" data-toc-bar />
           </div>
-        </div>
+        </div>}
 
-        <nav aria-label={UI.post.tocNav}>
+        {hasToc && <nav aria-label={UI.post.tocNav}>
           {chapters.map((c, i) => (
             <>
               <a href={`#${c.slug}`} class="chap" style={`--i:${i}`} data-toc-link={c.slug} data-chapter={c.no}>
@@ -68,7 +71,9 @@ const first = chapters[0];
               ))}
             </>
           ))}
-        </nav>
+        </nav>}
+
+        {revisions.length > 0 && <PostRevisions revisions={revisions} standalone={!hasToc} />}
 
         <div class="toc-acts">
           <button type="button" class="act" data-copy-link>
@@ -139,12 +144,16 @@ const first = chapters[0];
     overflow-y: auto;
     padding: var(--space-1) var(--space-4) var(--space-4);
   }
-  .toc-panel.open {
+  .toc-panel.open,
+  .toc-panel.standalone {
     display: block;
   }
   /* Mobile panel: shared sheet motion (sheet-* keyframes in global.css). Closing keeps .open
      for the fold; scripts/toc.ts removes it afterwards. */
   @media (max-width: 1023.98px) {
+    .toc-panel.standalone {
+      padding-block: 0;
+    }
     .toc-panel.open {
       animation: sheet-in var(--duration-base) var(--ease-standard);
     }

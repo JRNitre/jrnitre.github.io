@@ -1,11 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import NavRail from '../components/rail/NavRail.astro';
 import { UI } from '../config/ui';
 ---
 
 <Layout variant="list" title={UI.notFound.title}>
-  <NavRail slot="left" />
   <article class="px-4 pb-14 lg:px-12">
     <div class="mx-auto max-w-measure pt-12 lg:pt-24">
       <p class="m-0 font-mono text-sm text-accent">404</p>

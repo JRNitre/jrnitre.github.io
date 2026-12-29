@@ -1,0 +1,205 @@
+/* STM32-style register map. The bit numbers sit outside the ruled fields. */
+register-map {
+  --reg-rule: color-mix(in srgb, var(--color-fg-body) 74%, var(--color-bg-default));
+  --reg-highlight: color-mix(in srgb, var(--color-accent) 11%, var(--color-bg-default));
+  display: block;
+  container-type: inline-size;
+  color: var(--color-fg-body);
+  margin: 1.8em 0;
+  font: var(--text-sm)/1.6 var(--font-sans);
+  overflow-wrap: anywhere;
+}
+.reg-title, .reg-meta, .reg-detail-head, .reg-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 18px;
+}
+.reg-title {
+  color: var(--color-fg-default);
+  font-size: var(--text-base);
+  font-weight: 600;
+  gap: 4px 12px;
+}
+.reg-symbol { color: var(--color-fg-default); font: 600 1em/1.4 var(--font-mono); }
+.reg-title .reg-symbol { color: var(--color-accent); font-size: 1.08em; }
+.reg-meta { margin-top: 6px; font-family: var(--font-mono), var(--font-sans); }
+.reg-help, .reg-mode, .reg-mask, .reg-width { color: var(--color-fg-muted); font-size: var(--text-xs); }
+.reg-help { margin-left: auto; font-family: var(--font-sans); }
+register-map:not(.is-ready) :is(.reg-help, .reg-result, .reg-edit) { display: none; }
+
+.reg-diagram {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  row-gap: 9px;
+  margin: 12px 0 18px;
+  padding-left: 1px;
+  font: 12px/1.2 var(--font-mono);
+  color: var(--color-fg-default);
+}
+.reg-diagram[data-columns="8"] { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.reg-cell {
+  position: relative;
+  display: grid;
+  grid-template-rows: 23px minmax(42px, 1fr) 23px;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0 0 0 -1px;
+  padding: 0;
+  font: inherit;
+  text-align: center;
+  color: inherit;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+.reg-cell[data-layout="narrow"] { display: none; }
+.reg-cell:disabled { cursor: default; }
+.reg-bits, .reg-access { display: flex; align-items: stretch; }
+.reg-bit, .reg-permission, .reg-name {
+  display: grid;
+  place-items: center;
+}
+.reg-bit, .reg-permission { flex: 1; min-width: 0; }
+.reg-bit { color: var(--color-fg-muted); }
+.reg-name {
+  padding: 4px 1px;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  border: 1px solid var(--reg-rule);
+  font-size: 11.5px;
+  line-height: 1.25;
+  font-weight: 600;
+  text-wrap: balance;
+}
+.reg-access {
+  border: 1px solid var(--reg-rule);
+  border-top: 0;
+  font-size: 11px;
+  color: var(--color-fg-body);
+  overflow-wrap: anywhere;
+}
+.reg-permission + .reg-permission {
+  border-left: 1px solid color-mix(in srgb, var(--reg-rule) 45%, transparent);
+}
+.reg-cell:not(button) .reg-name {
+  grid-row: 2 / 4;
+  color: var(--color-fg-muted);
+  font-weight: 400;
+  background: var(--color-bg-muted);
+}
+.reg-cell:enabled:hover :is(.reg-name, .reg-access) { background: var(--color-bg-muted); }
+.reg-cell[aria-pressed="true"] { z-index: 1; }
+.reg-cell[aria-pressed="true"] .reg-bit {
+  font-weight: 700;
+  color: var(--color-accent);
+}
+.reg-cell[aria-pressed="true"] :is(.reg-name, .reg-access) {
+  color: var(--color-accent);
+  background: var(--reg-highlight);
+  border-color: currentColor;
+}
+.reg-cell[aria-pressed="true"]::after {
+  position: absolute;
+  content: '';
+  inset: 23px 0 0;
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+  pointer-events: none;
+}
+.reg-cell:focus-visible { z-index: 2; outline-offset: -2px; border-radius: 0; }
+
+/* Keep the manual's left margin for the bit range and align the explanation beside it. */
+.reg-detail {
+  position: relative;
+  padding: 12px 0 12px 94px;
+  border-top: 1px solid var(--color-border-default);
+}
+.reg-detail[hidden] { display: none; }
+.reg-detail-head { gap: 2px 12px; }
+.reg-range {
+  position: absolute;
+  left: 0;
+  font-weight: 600;
+  color: var(--color-fg-default);
+}
+.reg-mask { margin-left: auto; font-family: var(--font-mono), var(--font-sans); }
+.reg-description { display: block; margin: 5px 0 0; }
+.reg-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 12px;
+  margin-top: 9px;
+}
+.reg-option {
+  text-align: left;
+  padding: 5px 7px;
+  border: 0;
+  border-radius: 3px;
+  font: inherit;
+  background: transparent;
+  color: inherit;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.reg-option:disabled { cursor: default; }
+.reg-code { font: 500 12px/1.4 var(--font-mono); color: var(--color-fg-default); }
+.reg-option:enabled:hover { background: var(--color-bg-muted); }
+.reg-option[aria-pressed="true"] {
+  background: var(--reg-highlight);
+  box-shadow: inset 2px 0 var(--color-accent);
+}
+.reg-option[aria-pressed="true"] .reg-code { color: var(--color-accent); }
+.reg-edit { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.reg-input {
+  width: 9em;
+  padding: 3px 6px;
+  font: 13px/1.6 var(--font-mono);
+  border-radius: 4px;
+  border: 1px solid var(--color-border-default);
+  background: var(--color-bg-default);
+  color: var(--color-fg-default);
+}
+.reg-input:invalid { outline: 1px solid var(--color-series-5); }
+.reg-result {
+  align-items: center;
+  padding: 8px 0;
+  border-block: 1px solid var(--color-border-muted);
+  color: var(--color-fg-muted);
+  font-size: var(--text-xs);
+  gap: 5px 12px;
+}
+.reg-readout {
+  flex: 1 1 170px;
+  font: 500 12px/1.7 var(--font-mono);
+  color: var(--color-fg-default);
+}
+.reg-restore {
+  color: var(--color-accent);
+  font: inherit;
+  padding: 5px 7px;
+  background: transparent;
+  border: 0;
+}
+.reg-restore:hover { text-decoration: underline; }
+
+@container (max-width: 655px) {
+  .reg-diagram { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .reg-cell[data-layout="wide"] { display: none; }
+  .reg-cell[data-layout="narrow"] { display: grid; }
+  .reg-detail { padding-left: 0; }
+  .reg-range { position: static; }
+  .reg-help { margin-left: 0; }
+  .reg-meta { gap: 3px 12px; font-size: var(--text-xs); }
+}
+@container (max-width: 440px) {
+  .reg-options { grid-template-columns: minmax(0, 1fr); }
+  .reg-name { font-size: 10.5px; }
+  .reg-option { padding-block: 7px; }
+  .reg-mask { margin-left: 0; }
+}
+@media print {
+  .reg-detail[hidden] { display: block; }
+  .reg-detail, .reg-diagram { break-inside: avoid; }
+  .reg-result, .reg-edit, .reg-help { display: none; }
+}

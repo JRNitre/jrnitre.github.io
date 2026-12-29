@@ -1,14 +1,10 @@
 ---
-/**
- * Article page: left nav rail (from 1440px), article and chapter TOC.
- */
+import ArticleMark from '../components/post/ArticleMark.astro';
 import { render, type CollectionEntry } from 'astro:content';
 import Layout from './Layout.astro';
 import { UI } from '../config/ui';
-import NavRail from '../components/rail/NavRail.astro';
 import PostHeader from '../components/post/PostHeader.astro';
 import SeriesNav from '../components/post/SeriesNav.astro';
-import PostCover from '../components/post/PostCover.astro';
 import PostBody from '../components/post/PostBody.astro';
 import PostFooter from '../components/post/PostFooter.astro';
 import ChapterToc from '../components/post/ChapterToc.astro';
@@ -24,6 +20,8 @@ const { entry } = Astro.props;
 const post = toPost(entry);
 const { headings } = await render(entry);
 const chapters = buildChapters(headings);
+const hasToc = chapters.length >= 2;
+const hasRevisions = post.revisions.length > 0;
 const [{ prev, next }, related, series] = await Promise.all([
   getPrevNext(entry.id),
   getRelatedPosts(entry.id, 3),
@@ -32,16 +30,16 @@ const [{ prev, next }, related, series] = await Promise.all([
 ---
 
 <Layout variant="post" current="posts" title={post.title} description={post.description} image={post.cover}
+  rightLabel={hasRevisions ? (hasToc ? UI.post.tocWithRevisions : UI.post.revisions) : UI.post.toc}
   article={{ headline: post.title, publishedTime: post.pubDate, modifiedTime: post.updatedDate, tags: post.tags }}>
-  <NavRail slot="left" variant="compact" currentCategory={post.categoryId} currentTags={post.tagIds} />
   <article class="px-4 lg:px-8">
     <PostHeader post={post} chapterCount={chapters.length} />
     <SeriesNav series={series} current={post} />
-    <PostCover src={post.cover} alt={UI.post.coverAlt(post.title)} />
     <PostBody><slot /></PostBody>
+    <ArticleMark file={entry.filePath} />
     <PostFooter prev={prev} next={next} related={related} />
   </article>
-  {chapters.length >= 2 && <ChapterToc slot="right" headings={headings} />}
+  {(hasToc || hasRevisions) && <ChapterToc slot="right" chapters={chapters} revisions={post.revisions} />}
 </Layout>
 
 <style>

@@ -1,6 +1,6 @@
 ---
 interface Props {
-  kpis: { label: string; value: string | number; unit?: string; note?: string }[];
+  kpis: { label: string; value: string | number; unit?: string; note?: string; title?: string }[];
 }
 const { kpis } = Astro.props;
 ---
@@ -8,7 +8,7 @@ const { kpis } = Astro.props;
 <dl class="kpis">
   {
     kpis.map((k) => (
-      <div class="kpi">
+      <div class="kpi" title={k.title}>
         <dt>{k.label}</dt>
         <dd>
           <span class="kpi-value">{k.value}</span>

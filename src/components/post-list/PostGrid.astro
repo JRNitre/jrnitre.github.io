@@ -1,67 +1,69 @@
 ---
-/**
- * Post list that adapts to the center column width: 1 column, 2 from 1080px, 3 from 1600px,
- * with vertical rules between columns.
- */
-import PostRow from './PostRow.astro';
 import type { Post } from '../../lib/posts';
-
 interface Props {
   posts: Post[];
 }
-
 const { posts } = Astro.props;
 ---
 
 <ul class="post-grid">
   {
     posts.map((post) => (
-      <li class="cell">
-        <PostRow post={post} />
+      <li>
+        <a class="title" href={post.url} title={post.title}>
+          {post.title}
+        </a>
+        <a href={post.categoryHref}>{post.category}</a>
+        <time datetime={post.isoDate}>{post.dateText}</time>
       </li>
     ))
   }
 </ul>
-
 <style>
-  /* Dividers and column gutters belong to the grid cells; PostRow only lays out its own content. */
   .post-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  .cell {
-    min-width: 0;
-    border-bottom: 1px solid var(--color-border-muted);
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 11ch;
+    gap: 32px;
+    align-items: center;
+    padding: 14px 0;
+    color: var(--sub);
+    text-align: right;
+    font-size: 14px;
   }
-  @container center (1080px <= width < 1600px) {
-    .post-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .cell:nth-child(odd) {
-      padding-right: var(--space-7);
-    }
-    .cell:nth-child(even) {
-      padding-left: var(--space-7);
-      border-left: 1px solid var(--color-border-muted);
-    }
+  .title {
+    text-align: left;
+    font-weight: 600;
+    color: var(--head);
+    font-size: 19px;
+    line-height: 1.45;
+    letter-spacing: -0.02em;
   }
-  @container center (width >= 1600px) {
-    .post-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+  a {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  a:hover,
+  a:focus-visible {
+    color: var(--gold);
+  }
+  time {
+    font-family: var(--mono);
+  }
+  @media (max-width: 767.98px) {
+    li {
+      grid-template-columns: minmax(0, 1fr) fit-content(30%) auto;
+      gap: 10px;
+      font-size: 12px;
+      padding: 13px 0;
     }
-    .cell {
-      padding-inline: var(--space-7);
-      border-left: 1px solid var(--color-border-muted);
-    }
-    .cell:nth-child(3n + 1) {
-      padding-left: 0;
-      border-left: 0;
-    }
-    .cell:nth-child(3n) {
-      padding-right: 0;
+    .title {
+      font-size: 16px;
     }
   }
 </style>

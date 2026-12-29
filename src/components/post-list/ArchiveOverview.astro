@@ -7,8 +7,8 @@
  * labelled with its count and a table view backs the chart for screen readers.
  */
 import { CATEGORIES } from '../../config/site';
-import { UI } from '../../config/ui';
-import type { Post } from '../../lib/posts';
+import { LOCALE, UI } from '../../config/ui';
+import { getWritingStats, type Post } from '../../lib/posts';
 import ArchiveStats from './ArchiveStats.astro';
 
 interface Props {
@@ -16,6 +16,7 @@ interface Props {
 }
 
 const { posts } = Astro.props;
+const words = await getWritingStats();
 const series = [...CATEGORIES].map(([id, name], i) => ({ id, name, slot: i % 6 + 1 }));
 const counts = (items: Post[]) => series.map((term) => ({
   ...term, count: items.filter((post) => post.categoryId === term.id).length,
@@ -35,7 +36,13 @@ const busiest = rows.reduce((a, b) => (b.total > a.total ? b : a), rows[0]);
 const avgMinutes = posts.length ? Math.round(posts.reduce((n, p) => n + p.readingMinutes, 0) / posts.length) : 0;
 const span = years.length ? years[0] - years[years.length - 1] + 1 : 0;
 const kpis = [
-  { label: UI.archive.kpiPosts, value: posts.length, unit: '' },
+  {
+    label: UI.archive.kpiWords,
+    value: words.total.toLocaleString(LOCALE.lang),
+    unit: UI.archive.kpiWordsUnit,
+    note: UI.count.posts(posts.filter((post) => !post.entry.data.isDraft).length),
+    title: UI.archive.wordRule,
+  },
   { label: UI.archive.kpiYears, value: span, unit: UI.archive.kpiYearsUnit, note: years.length ? `${years[years.length - 1]}–${years[0]}` : '' },
   { label: UI.archive.kpiAvgRead, value: avgMinutes, unit: UI.archive.kpiAvgReadUnit },
   { label: UI.archive.kpiBusiest, value: busiest?.year ?? '–', unit: '', note: busiest ? UI.count.posts(busiest.total) : '' },
@@ -44,10 +51,10 @@ const describe = (r: (typeof rows)[number]) =>
   UI.archive.describeYear(r.year, r.total, r.segments.map((s) => `${s.name} ${s.count}`).join(', '));
 ---
 
-<section class="overview" aria-label={UI.archive.overview} hidden={posts.length === 0}>
+<section class="overview" id="writing" aria-label={UI.archive.overview}>
   <ArchiveStats kpis={kpis} />
 
-  <div class="chart">
+  <div class="chart" hidden={posts.length === 0}>
     <div class="chart-head">
       <h2 class="chart-title">{UI.archive.chartTitle}</h2>
       <ul class="legend" aria-hidden="true">
@@ -112,6 +119,7 @@ const describe = (r: (typeof rows)[number]) =>
 <style>
   .overview {
     margin-top: var(--space-1);
+    scroll-margin-top: var(--header-height);
   }
 
   /* Stacked bars by year */

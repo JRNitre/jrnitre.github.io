@@ -1,3 +1,7 @@
+@import './slicer.css';
+@import './logic-analyzer.css';
+@import './register-map.css';
+
 /*
  * Article body typography for Markdown output (classes cannot be added to generated elements).
  */

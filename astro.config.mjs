@@ -20,6 +20,10 @@ import { pluginLanguageBadge } from './plugins/expressive-code/language-badge';
 import rehypeWrapTables from './plugins/rehype/wrap-tables';
 import rehypeImageCompare from './plugins/rehype/image-compare.mjs';
 import remarkTypst from './plugins/remark/typst.mjs';
+import remarkSlicer from './plugins/remark/slicer.mjs';
+import remarkLogic from './plugins/remark/logic.mjs';
+import remarkRegister from './plugins/remark/register.mjs';
+import remarkWordCount from './plugins/remark/word-count.mjs';
 import { SITE_CONFIG } from './src/config/site';
 import { LOCALE, UI } from './src/config/ui';
 
@@ -137,7 +141,11 @@ export default defineConfig({
     // Astro 7 defaults to the Sätteri processor; the remark/rehype plugins below need unified().
     processor: unified({
       remarkPlugins: [
+        remarkWordCount,
         [remarkTypst, { defaultAlt: UI.post.typstFigure }],
+        [remarkSlicer, UI.slicer],
+        [remarkLogic, { title: UI.logic.title }],
+        [remarkRegister, UI.register],
         remarkMath,
         remarkGfm,
         [remarkToc, { heading: 'Table of Contents', maxDepth: 3 }],
