@@ -4,7 +4,7 @@ import Layout from '../../../layouts/Layout.astro';
 import FeedHeader from '../../../components/home/FeedHeader.astro';
 import PostGrid from '../../../components/post-list/PostGrid.astro';
 import { getUpdatedPosts, getTagCounts } from '../../../lib/posts';
-import { UI } from '../../../config/ui';
+import { EN, englishTopic, UI } from '../../../config/ui';
 
 export const getStaticPaths = (async () => {
   const counts = await getTagCounts();
@@ -12,17 +12,18 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths;
 
 const { id, name } = Astro.props;
+const englishTitle = 'Tag: #' + englishTopic(name);
 const posts = (await getUpdatedPosts()).filter((p) => p.tagIds.includes(id));
 ---
 
-<Layout variant="list" current="tags" title={UI.tags.one(name)}>
+<Layout englishTitle={englishTitle} variant="list" current="tags" title={UI.tags.one(name)}>
   <div class="post-feed pb-12">
-    <nav aria-label={UI.nav.breadcrumb} class="flex gap-1.5 pt-6 text-sm text-fg-muted lg:pt-8">
-      <a href="/archive/tag/" class="hover:text-accent">{UI.tags.title}</a>
+    <nav data-en-label={EN.breadcrumb} aria-label={UI.nav.breadcrumb} class="flex gap-1.5 pt-6 text-sm text-fg-muted lg:pt-8">
+      <a data-en={EN.tags} href="/archive/tag/" class="hover:text-accent">{UI.tags.title}</a>
       <span aria-hidden="true">›</span>
-      <span class="text-fg">#{name}</span>
+      <span data-en={"#" + englishTopic(name)} class="text-fg">#{name}</span>
     </nav>
-    <FeedHeader as="h1" title={UI.tags.one(name)} count={posts.length} />
+    <FeedHeader englishTitle={englishTitle} as="h1" title={UI.tags.one(name)} count={posts.length} />
     <PostGrid posts={posts} />
   </div>
 </Layout>

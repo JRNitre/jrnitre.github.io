@@ -1,6 +1,6 @@
 ---
 import '../../styles/metadata.css';
-import { LOCALE, UI } from '../../config/ui';
+import { LOCALE, EN, MENU_TEXT, UI } from '../../config/ui';
 import Layout from '../../layouts/Layout.astro';
 import ArchiveTimeline from '../../components/post-list/ArchiveTimeline.astro';
 import { getSortedPosts } from '../../lib/posts';
@@ -20,35 +20,40 @@ for (const post of posts) {
 const groups = Array.from(byYear, ([year, posts]) => ({ year, posts, count: posts.length }));
 ---
 
-<Layout current="posts" title={UI.island.posts}>
-  <h1 class="sr-only">{UI.island.posts}</h1>
-  <dl class="metadata-panel archive-stats">
-    <div>
-      <dt>{UI.archive.kpiPosts}</dt>
-      <dd>{posts.length.toLocaleString(LOCALE.lang)}</dd>
-    </div>
-    <div>
-      <dt>{UI.archive.kpiWords}</dt>
-      <dd>{totalWords.toLocaleString(LOCALE.lang)}</dd>
-    </div>
-    <div>
-      <dt>{UI.archive.kpiTags}</dt>
-      <dd>{tagCount.toLocaleString(LOCALE.lang)}</dd>
-    </div>
-    <div>
-      <dt>{UI.archive.sinceLastPost}</dt>
-      <dd data-last-post={latest} title={latest}>{latest ? UI.archive.elapsedDays(daysSincePost(latest)) : '—'}</dd>
-    </div>
-  </dl>
-  {groups.length > 0 && <ArchiveTimeline groups={groups} />}
+<Layout englishTitle={MENU_TEXT.en.posts} current="posts" title={UI.island.posts}>
+  <h1 data-en={MENU_TEXT.en.posts} class="sr-only">{UI.island.posts}</h1>
+  <div class="archive-content">
+    <dl class="metadata-panel archive-stats">
+      <div>
+        <dt data-en={EN.archive.kpiPosts}>{UI.archive.kpiPosts}</dt>
+        <dd>{posts.length.toLocaleString(LOCALE.lang)}</dd>
+      </div>
+      <div>
+        <dt data-en={EN.archive.kpiWords}>{UI.archive.kpiWords}</dt>
+        <dd>{totalWords.toLocaleString(LOCALE.lang)}</dd>
+      </div>
+      <div>
+        <dt data-en={EN.archive.kpiTags}>{UI.archive.kpiTags}</dt>
+        <dd>{tagCount.toLocaleString(LOCALE.lang)}</dd>
+      </div>
+      <div>
+        <dt data-en={EN.archive.sinceLastPost}>{UI.archive.sinceLastPost}</dt>
+        <dd data-last-post={latest} title={latest}>{latest ? UI.archive.elapsedDays(daysSincePost(latest)) : '—'}</dd>
+      </div>
+    </dl>
+    {groups.length > 0 && <ArchiveTimeline groups={groups} />}
+  </div>
 </Layout>
 
 <style>
+  .archive-content {
+    width: min(100%, 39rem);
+    margin-inline: auto;
+  }
   .archive-stats {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    width: min(100%, 39rem);
-    margin: 0 auto 1rem;
+    margin-bottom: 1rem;
     padding-block: 1rem;
     text-align: center;
   }

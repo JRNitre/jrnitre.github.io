@@ -52,6 +52,7 @@
 - [x] 寄存器位域表。支持点击查看字段说明、访问属性、掩码、编码及数值试算，待界面验收。示例见 `src/content/blog/hello.md` 的「寄存器位域表」一节。
 - [ ] 技术术语悬浮解释。复用全站术语库，兼顾键盘和触屏。
 - [x] 文章修订记录。示例见 `src/content/blog/hello.md` 的 Frontmatter 和「文章修订记录」一节。已完成命令行验证，待界面验收。
+- [ ] i18n 英文独立 URL 切换（已挂起）。以 About 为例，中文保留 `/about/`，英文使用 `/en/about/`，分别加载 `src/content/about.md` 和 `src/content/about.en.md`。语言菜单可在两版间切换，直接打开或分享链接时以 URL 指定的语言为准。
 
 ### 文章修订记录
 

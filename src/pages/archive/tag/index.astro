@@ -1,10 +1,10 @@
 ---
-import { UI } from '../../../config/ui';
+import { MENU_TEXT, UI } from '../../../config/ui';
 import Layout from '../../../layouts/Layout.astro';
 import TagBrowser from '../../../components/post-list/TagBrowser.astro';
 ---
 
-<Layout current="tags" title={UI.island.index}>
-  <h1 class="text-3xl font-bold">{UI.island.index}</h1>
+<Layout englishTitle={MENU_TEXT.en.index} current="tags" title={UI.island.index}>
+  <h1 data-en={MENU_TEXT.en.index} class="text-3xl font-bold">{UI.island.index}</h1>
   <TagBrowser />
 </Layout>

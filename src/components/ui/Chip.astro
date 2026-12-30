@@ -2,6 +2,8 @@
 /**
  * Pill-shaped link for categories (md) and tags (sm).
  */
+import { englishTopic } from '../../config/ui';
+
 interface Props {
   href: string;
   label: string;
@@ -24,7 +26,7 @@ const { href, label, count, active = false, size = 'md', current = 'page' } = As
     active ? 'bg-fg text-bg' : ['bg-bg-muted', size === 'sm' ? 'text-fg-body hover:text-fg' : 'text-fg'],
   ]}
 >
-  <span>{label}</span>
+  <span data-en={englishTopic(label)}>{label}</span>
   {
     count !== undefined && (
       <span class:list={['tabular-nums text-xs', active ? 'opacity-70' : 'text-fg-muted']}>{count}</span>

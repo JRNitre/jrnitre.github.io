@@ -1,4 +1,4 @@
-import { UI } from '../config/ui';
+import { EN, UI } from '../config/ui';
 import { daysSincePost } from '../lib/days-since-post';
 
 /**
@@ -22,11 +22,19 @@ export function initArchive(): void {
   const tree = document.querySelector<HTMLElement>('[data-archive]');
   if (!tree) return;
 
+  function updateMeta(target: HTMLElement, entry: HTMLElement) {
+    target.dataset.zh = entry.dataset.peekMeta ?? '';
+    target.dataset.en = entry.dataset.peekEnglish ?? target.dataset.zh;
+    target.textContent = tree?.lang === 'en' ? target.dataset.en : target.dataset.zh;
+  }
   const elapsed = document.querySelector<HTMLElement>('[data-last-post]');
   const latest = elapsed?.dataset.lastPost;
   const refreshDays = () => {
-    if (elapsed && latest) elapsed.textContent = UI.archive.elapsedDays(daysSincePost(latest));
+    if (!elapsed || !latest) return;
+    const days = daysSincePost(latest);
+    elapsed.textContent = tree.lang === 'en' ? EN.archive.elapsedDays(days) : UI.archive.elapsedDays(days);
   };
+  tree.addEventListener('languagechange', refreshDays);
   refreshDays();
   const timer = window.setInterval(refreshDays, 60_000);
 
@@ -125,7 +133,7 @@ export function initArchive(): void {
       readerImg.hidden = !cover;
       if (cover) readerImg.src = cover;
     }
-    if (readerMeta) readerMeta.textContent = entry.dataset.peekMeta ?? '';
+    if (readerMeta) updateMeta(readerMeta, entry);
     if (readerTitle) readerTitle.textContent = entry.dataset.peekTitle ?? '';
     if (readerDesc) readerDesc.textContent = entry.dataset.peekDesc ?? '';
     if (!reduceMotion.matches) {
@@ -358,7 +366,7 @@ export function initArchive(): void {
       img.hidden = !cover;
       if (cover) img.src = cover;
     }
-    if (metaOut) metaOut.textContent = entry.dataset.peekMeta ?? '';
+    if (metaOut) updateMeta(metaOut, entry);
     if (titleOut) titleOut.textContent = entry.dataset.peekTitle ?? '';
     if (descOut) descOut.textContent = entry.dataset.peekDesc ?? '';
     peek.hidden = false;
@@ -392,6 +400,7 @@ export function initArchive(): void {
   tree.addEventListener('mouseout', onOut);
 
   cleanup = () => {
+    tree.removeEventListener('languagechange', refreshDays);
     window.clearInterval(timer);
     window.removeEventListener('scroll', onScroll);
     window.removeEventListener('scroll', hidePeek);

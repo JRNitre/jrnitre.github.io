@@ -21,6 +21,8 @@ export const UI = {
     navigation: '主导航',
     home: '返回首页',
     menu: '导航',
+    more: '更多',
+    language: '语言',
     articleMenu: '文章菜单',
     share: '分享文章',
     shareFailed: '分享失败，请复制链接',
@@ -295,3 +297,158 @@ export const UI = {
     collapsedLines: '已折叠 {lineCount} 行',
   },
 } as const;
+
+export const MENU_LANGUAGE_NAMES = {
+  [LOCALE.lang]: '简体中文',
+  en: 'English',
+} as const;
+
+export const ARTICLE_INFO_EN = {
+  title: 'Metadata',
+  commit: 'Git commit',
+  missingCommit: 'Not available',
+  created: 'Created',
+  updated: 'Last updated',
+  category: 'Category',
+  words: 'Word count',
+  ai: 'AI-assisted editing',
+  yes: 'Yes',
+  no: 'No',
+  unknown: 'Not specified',
+  tags: 'Tags',
+  separator: ', ',
+  references: 'References',
+} satisfies Record<keyof typeof UI.articleInfo, string>;
+
+export const ARTICLE_TERMS_EN = new Map([
+  ['模拟飞行', 'Flight Simulation'],
+  ['计算机图形学', 'Computer Graphics'],
+  ['指南', 'Guides'],
+  ['代码块', 'Code Blocks'],
+  ['数学', 'Math'],
+  ['FlyByWire Simulations 官方网站', 'FlyByWire Simulations official website'],
+  ['Vulkan 综合资料', 'General Vulkan resources'],
+  ['Loader 与 Instance', 'Vulkan loader and instance'],
+  ['Vulkan Loader 源码', 'Vulkan Loader source code'],
+  ['C++ 相关资料', 'C++ resources'],
+]);
+
+export type MenuLanguage = keyof typeof MENU_LANGUAGE_NAMES;
+
+const chineseMenu = {
+  posts: UI.island.posts,
+  index: UI.island.index,
+  about: UI.island.about,
+  navigation: UI.island.navigation,
+  home: UI.island.home,
+  menu: UI.island.menu,
+  more: UI.island.more,
+  language: UI.island.language,
+  articleMenu: UI.island.articleMenu,
+  share: UI.island.share,
+  shareFailed: UI.island.shareFailed,
+  exitSearch: UI.island.exit,
+  copyLink: UI.post.copyLink,
+  copied: UI.post.copied,
+  copyFailed: UI.post.copyFailed,
+  backToTop: UI.post.backToTop,
+};
+
+export type MenuTextKey = keyof typeof chineseMenu;
+
+export const MENU_TEXT = {
+  [LOCALE.lang]: chineseMenu,
+  en: {
+    posts: 'Writings',
+    index: 'Topics',
+    about: 'About',
+    navigation: 'Main navigation',
+    home: 'Back to home',
+    menu: 'Menu',
+    more: 'More',
+    language: 'Language',
+    articleMenu: 'Article menu',
+    share: 'Share article',
+    shareFailed: 'Could not share. Try copying the link.',
+    exitSearch: 'Exit search',
+    copyLink: 'Copy link',
+    copied: 'Link copied',
+    copyFailed: 'Could not copy the link',
+    backToTop: 'Back to top',
+  },
+} satisfies Record<MenuLanguage, Record<MenuTextKey, string>>;
+
+export const EN = {
+  skip: 'Skip to content',
+  rss: 'RSS feed',
+  builtWith: 'Built with',
+  license: 'Content licensed under',
+  about: {
+    skills: 'Technical Skills',
+    interests: 'Interests',
+    activity: 'Development Activity',
+    sample: 'Sample data',
+    period: 'Past year · UTC',
+    motto: 'Seek truth from facts and avoid empty talk',
+    replay: 'Replay the paper crane animation',
+    contributions: (count: number) => `${count.toLocaleString('en-US')} contribution${count === 1 ? '' : 's'}`,
+    asOf: (date: string) => `As of ${date}`,
+    unavailable: 'Contribution data unavailable',
+    unknown: 'No data',
+    weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    month: (month: number) => new Date(2000, month - 1, 1).toLocaleString('en', { month: 'short' }),
+    less: 'Less',
+    more: 'More',
+    navigate: 'Use the arrow keys to compare contributions on both platforms for the same day',
+  },
+  notFound: {
+    title: 'Page not found',
+    description: 'This page has moved or no longer exists.',
+    home: 'Back to home',
+    archive: 'Browse writings',
+  },
+  archive: {
+    kpiPosts: 'Total posts',
+    kpiWords: 'Total words',
+    kpiTags: 'Total tags',
+    sinceLastPost: 'Last published',
+    preview: 'Post preview',
+    readPost: 'Read full post ›',
+    elapsedDays: (days: number) => days === 0 ? 'Today' : days === 1 ? 'Yesterday' : days + ' days ago',
+    month: (month: number) => new Date(2000, month - 1, 1).toLocaleString('en', { month: 'short' }),
+  },
+  tags: 'Tags',
+  categories: 'Categories',
+  filter: 'Filter by category',
+  breadcrumb: 'Breadcrumb',
+  pagination: 'Pagination',
+  prev: '‹ Previous',
+  next: 'Next ›',
+  more: 'More posts',
+  page: (n: number) => 'Writings · Page ' + n,
+  pageOf: (n: number, total: number) => 'Page ' + n + ' of ' + total,
+  minutes: (n: number) => n + ' min read',
+  count: (n: number, unit = 'post') => n + ' ' + unit + (n === 1 ? '' : 's'),
+  search: {
+    open: 'Search',
+    close: 'Close search',
+    placeholder: 'Search posts, categories and tags',
+    empty: 'No results found',
+    searching: 'Searching…',
+    unavailable: 'Full-text search is unavailable. Showing matches in titles, summaries, categories and tags.',
+    matched: { title: 'Title', body: 'Text', category: 'Category', tag: 'Tag', description: 'Summary' },
+  },
+};
+
+const topicNames = new Map<string, string>([
+  [UI.categories.all, 'All'],
+  [UI.categories.title, EN.categories],
+  [UI.tags.title, EN.tags],
+  [UI.island.han, 'Chinese'],
+  [UI.island.popular, 'Popular tags'],
+  [UI.island.posts, MENU_TEXT.en.posts],
+]);
+
+export function englishTopic(name: string): string {
+  return topicNames.get(name) ?? ARTICLE_TERMS_EN.get(name) ?? name;
+}

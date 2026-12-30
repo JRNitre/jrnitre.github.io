@@ -10,13 +10,14 @@ import type { IconName } from './icons';
 interface Props {
   href?: string;
   label: string;
+  englishLabel?: string;
   icon?: IconName;
   size?: 'md' | 'sm';
   /** Extra attributes are limited to data-* and aria-*; appearance comes from props. */
   [attr: `data-${string}` | `aria-${string}`]: string | boolean | undefined;
 }
 
-const { href, label, icon, size = 'md', ...rest } = Astro.props;
+const { href, label, englishLabel, icon, size = 'md', ...rest } = Astro.props;
 const Tag = href ? 'a' : 'button';
 ---
 
@@ -30,5 +31,5 @@ const Tag = href ? 'a' : 'button';
   {...rest}
 >
   {icon && <Icon name={icon} size={14} />}
-  <span>{label}</span>
+  <span data-en={englishLabel}>{label}</span>
 </Tag>

@@ -6,7 +6,7 @@ import PostGrid from '../components/post-list/PostGrid.astro';
 import FeedPager from '../components/post-list/FeedPager.astro';
 import { getUpdatedPosts, type Post } from '../lib/posts';
 import { PAGE_SIZE } from '../config/pagination';
-import { UI } from '../config/ui';
+import { EN, UI } from '../config/ui';
 
 export const getStaticPaths = (async ({ paginate }) => {
   // Page 1 is the home page; skip /1/ so it is not a duplicate of /.
@@ -17,9 +17,9 @@ const { page } = Astro.props as { page: Page<Post> };
 const prevHref = page.currentPage === 2 ? '/' : page.url.prev;
 ---
 
-<Layout variant="list" current="home" title={UI.list.page(page.currentPage)}>
+<Layout englishTitle={EN.page(page.currentPage)} variant="list" current="home" title={UI.list.page(page.currentPage)}>
   <div class="post-feed">
-    <h1 class="sr-only">{UI.list.page(page.currentPage)}</h1>
+    <h1 data-en={EN.page(page.currentPage)} class="sr-only">{UI.list.page(page.currentPage)}</h1>
     <FeedHeader title={UI.list.posts} />
     <PostGrid posts={page.data} />
     <FeedPager prevHref={prevHref} nextHref={page.url.next} page={{ current: page.currentPage, total: page.lastPage }} />

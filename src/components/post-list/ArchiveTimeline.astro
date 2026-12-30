@@ -8,7 +8,7 @@
  */
 import { getImage } from 'astro:assets';
 import type { Post } from '../../lib/posts';
-import { UI } from '../../config/ui';
+import { EN, englishTopic, UI } from '../../config/ui';
 
 interface Props {
   groups: { year: number; count: number; posts: Post[] }[];
@@ -37,11 +37,12 @@ await Promise.all(
     }),
 );
 /** The reader card starts on the newest post (no-JS and first paint). */
+const englishMeta = (post: Post) => [englishTopic(post.category), post.dateText, EN.minutes(post.readingMinutes)].join(' · ');
 const first = groups[0]?.posts[0];
 ---
 
 <div class="timeline" data-archive>
-  <aside class="reader" aria-label={UI.archive.preview} data-archive-reader>
+  <aside data-en-label={EN.archive.preview} class="reader" aria-label={UI.archive.preview} data-archive-reader>
     <a class="reader-card" href={first?.url} data-reader-link>
       <img
         class="reader-cover"
@@ -52,10 +53,10 @@ const first = groups[0]?.posts[0];
         hidden={!(first && peekCovers.get(first.slug))}
         data-reader-img
       />
-      <p class="reader-meta" data-reader-meta>{first && `${first.category} · ${first.dateText} · ${UI.count.minutes(first.readingMinutes)}`}</p>
+      <p class="reader-meta" data-reader-meta data-en={first && englishMeta(first)}>{first && `${first.category} · ${first.dateText} · ${UI.count.minutes(first.readingMinutes)}`}</p>
       <p class="reader-title" data-reader-title>{first?.title}</p>
       <p class="reader-desc" data-reader-desc>{first?.description}</p>
-      <span class="reader-go">{UI.archive.readPost}</span>
+      <span data-en={EN.archive.readPost} class="reader-go">{UI.archive.readPost}</span>
     </a>
   </aside>
   <div class="years">
@@ -64,7 +65,7 @@ const first = groups[0]?.posts[0];
       <section class="year" aria-labelledby={`y${year.year}`}>
         <h2 id={`y${year.year}`} class="year-head">
           <span class="year-num">{year.year}</span>
-          <span class="count">{UI.count.posts(year.count)}</span>
+          <span data-en={EN.count(year.count)} class="count">{UI.count.posts(year.count)}</span>
         </h2>
         <ol class="rows">
           {year.rows.map(({ post, month, firstOfMonth }) => (
@@ -73,13 +74,14 @@ const first = groups[0]?.posts[0];
               id={firstOfMonth ? `m${year.year}-${month}` : undefined}
               data-archive-row
             >
-              <span class="month">{firstOfMonth && UI.archive.month(Number(month))}</span>
+              <span data-en={firstOfMonth ? EN.archive.month(Number(month)) : undefined} class="month">{firstOfMonth && UI.archive.month(Number(month))}</span>
               <span class="dot" aria-hidden="true" />
               <a
                 href={post.url}
                 class="entry"
                 data-peek-title={post.title}
                 data-peek-desc={post.description}
+                data-peek-english={englishMeta(post)}
                 data-peek-meta={`${post.category} · ${post.dateText} · ${UI.count.minutes(post.readingMinutes)}`}
                 data-peek-cover={peekCovers.get(post.slug)}
               >
@@ -87,7 +89,7 @@ const first = groups[0]?.posts[0];
                   {post.dateText.slice(5)}
                 </time>
                 <span class="title">{post.title}</span>
-                {post.tags.length > 0 && <span class="tags">{post.tags.slice(0, 2).map((t) => `#${t}`).join(' ')}</span>}
+                {post.tags.length > 0 && <span class="tags" data-en={post.tags.slice(0, 2).map(t => "#" + englishTopic(t)).join(" ")}>{post.tags.slice(0, 2).map((t) => `#${t}`).join(' ')}</span>}
               </a>
             </li>
           ))}
@@ -113,7 +115,8 @@ const first = groups[0]?.posts[0];
     --spine-w: 1.5rem;
     --dot: 9px;
     /* Vertical centre of the title's first line inside a row (entry padding + half a line). */
-    --dot-y: 1.25rem;
+    --first-line: 1.5rem;
+    --dot-y: calc(0.5rem + var(--first-line) / 2);
     padding-top: var(--space-4);
   }
   .year + .year {
@@ -199,7 +202,7 @@ const first = groups[0]?.posts[0];
     font-size: var(--text-sm);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-    line-height: var(--leading-snug);
+    line-height: var(--first-line);
     color: var(--color-fg-default);
   }
   .dot {
@@ -230,7 +233,7 @@ const first = groups[0]?.posts[0];
     display: grid;
     grid-template-columns: 3rem minmax(0, 1fr);
     column-gap: var(--space-3);
-    align-items: baseline;
+    align-items: start;
     padding: 0.5rem var(--space-2);
     border-radius: var(--radius-md);
     transition: background var(--duration-fast);
@@ -239,6 +242,7 @@ const first = groups[0]?.posts[0];
     background: var(--color-bg-muted);
   }
   .date {
+    line-height: var(--first-line);
     font-size: var(--text-sm);
     font-variant-numeric: tabular-nums;
     color: var(--color-fg-muted);
@@ -246,7 +250,8 @@ const first = groups[0]?.posts[0];
   .title {
     font-size: var(--text-base);
     font-weight: 500;
-    line-height: var(--leading-snug);
+    line-height: var(--first-line);
+    overflow-wrap: anywhere;
     color: var(--color-fg-default);
     transition: color var(--duration-fast);
   }
@@ -336,33 +341,7 @@ const first = groups[0]?.posts[0];
     color: var(--color-fg-body);
   }
 
-  @container center (min-width: 768px) {
-    .timeline {
-      --month-w: 3.5rem;
-      --spine-w: 2rem;
-    }
-    .entry {
-      grid-template-columns: 3.5rem minmax(0, 1fr) minmax(0, 14rem);
-    }
-    .tags {
-      grid-column: 3;
-      margin-top: 0;
-      font-size: var(--text-sm);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-  }
-
-  /*
-   * Wide layout (centre column 820px+): the spine sits mid-column with the post list on the
-   * right and a reader card on the left. Widths step up at 1200px and 1600px (see below).
-   * The card column is as wide as the card, so the group starts at the column's left edge.
-   * 820px keeps one layout per window size range: 1100–1439px (rail below) and 1440px+
-   * (rail beside) both get it, so the layout does not flip back and forth while resizing. The card sticks at the reading line (35% of the
-   * viewport, see scripts/archive.ts) and shows the post being read or hovered; a connector
-   * runs from the card to that post's dot.
-   */
+  /* The card and list share the same measure as the statistics panel. */
   .reader {
     display: none;
   }
@@ -370,8 +349,7 @@ const first = groups[0]?.posts[0];
     .timeline {
       --reader-gap: var(--space-6);
       display: grid;
-      /* The card column is exactly the card: no dead space on the left; spare width goes to the list. */
-      grid-template-columns: var(--reader-w, 260px) minmax(0, 1fr);
+      grid-template-columns: 15rem minmax(0, 1fr);
       column-gap: var(--reader-gap);
     }
     .reader {
@@ -410,7 +388,7 @@ const first = groups[0]?.posts[0];
     .reader-card::after {
       content: '';
       position: absolute;
-      top: var(--link-y, 1.75rem);
+      top: calc(var(--link-y, 1.75rem) - 1.5px);
       left: 100%;
       opacity: var(--link-on, 1);
       transition: opacity var(--duration-fast);
@@ -474,36 +452,6 @@ const first = groups[0]?.posts[0];
     .row.current .dot {
       transform: scale(1.5);
       box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 20%, transparent);
-    }
-    /* The list column is narrower here: tags go under the title. */
-    .entry {
-      grid-template-columns: 3.5rem minmax(0, 1fr);
-    }
-    .tags {
-      grid-column: 2;
-      margin-top: 2px;
-      font-size: var(--text-xs);
-    }
-  }
-  /* Roomier centre column: bigger card, tags back in their own column. */
-  @container center (min-width: 1200px) {
-    .timeline {
-      --reader-w: 300px;
-      --reader-gap: var(--space-8);
-    }
-    .entry {
-      grid-template-columns: 3.5rem minmax(0, 1fr) minmax(0, 12rem);
-    }
-    .tags {
-      grid-column: 3;
-      margin-top: 0;
-      font-size: var(--text-sm);
-    }
-  }
-  /* Very wide (2K): a slightly larger card; the group stays left-aligned with the page. */
-  @container center (min-width: 1600px) {
-    .timeline {
-      --reader-w: 320px;
     }
   }
   /* Content swap: opacity only. The card's position lives in `translate`, so animating it here

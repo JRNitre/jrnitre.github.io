@@ -3,35 +3,40 @@ import Layout from '../layouts/Layout.astro';
 import Crane from '../components/Crane.astro';
 import Icon from '../components/ui/Icon.astro';
 import ContributionWalls from '../components/ContributionWalls.astro';
-import { Content, frontmatter } from '../content/about.md';
+import { Content as ChineseIntro, frontmatter as chinese } from '../content/about.md';
+import { Content as EnglishIntro, frontmatter as english } from '../content/about.en.md';
 import { AUTHOR } from '../config/site';
-import { UI } from '../config/ui';
+import { EN, LOCALE, MENU_TEXT, UI } from '../config/ui';
 
 const labels = UI.about;
+const versions = [
+  { lang: LOCALE.lang, Intro: ChineseIntro, fields: chinese },
+  { lang: 'en', Intro: EnglishIntro, fields: english },
+] as const;
 const contacts = [
   { href: AUTHOR.links.github, icon: 'github' },
   { href: AUTHOR.links.email, icon: 'mail' },
 ] as const;
 
-const sections: { title: string; rows?: [string, string][] }[] = [
-  { title: labels.skills, rows: frontmatter.skills },
-  { title: labels.activity },
-  { title: labels.interests, rows: frontmatter.interests },
-];
-const sampleActivity = true;
+const sections = ['skills', 'activity', 'interests'] as const;
+const sampleActivity = false;
+const period = (text: typeof labels | typeof EN.about) =>
+  (sampleActivity ? text.sample + ' · ' : '') + text.period;
 ---
 
-<Layout variant="list" current="about" title={labels.title}>
-  <article class="profile">
+<Layout variant="list" current="about" title={labels.title} englishTitle={MENU_TEXT.en.about}>
+  <article class="profile" data-language-scope lang={LOCALE.lang}>
     <header>
       <div class="intro">
         <div class="intro-heading">
           <Crane />
           <h1 data-decode>{AUTHOR.name.toUpperCase()}</h1>
         </div>
-        <Content />
+        {versions.map(({ lang, Intro }) => (
+          <div data-language-variant lang={lang} hidden={lang !== LOCALE.lang}><Intro /></div>
+        ))}
       </div>
-      <img class="motto" src="/shishi_qiushi_lijie_kongtan.png" width="402" height="828" alt={labels.motto} />
+      <img class="motto" src="/shishi_qiushi_lijie_kongtan.png" width="402" height="828" alt={labels.motto} data-en-alt={EN.about.motto} />
       <address>
         {contacts.filter(({ href }) => href).map(({ href, icon }) => (
           <a href={href} {...(icon === 'github' ? { target: '_blank', rel: 'noopener' } : {})}>
@@ -42,22 +47,22 @@ const sampleActivity = true;
       </address>
     </header>
 
-    {sections.map(({ title, rows }) => (
+    {sections.map(key => (
       <section>
         <h2>
-          {title}
-          {!rows && <small>{sampleActivity && labels.sample + ' · '}{labels.period}</small>}
+          <span data-en={EN.about[key]}>{labels[key]}</span>
+          {key === 'activity' && <small data-en={period(EN.about)}>{period(labels)}</small>}
         </h2>
-        {rows ? (
-          <dl>
-            {rows.map(([name, description]) => (
+        {key === 'activity' ? <ContributionWalls sample={sampleActivity} /> : versions.map(({ lang, fields }) => (
+          <dl data-language-variant lang={lang} hidden={lang !== LOCALE.lang}>
+            {fields[key].map(([name, description]: [string, string]) => (
               <>
                 <dt>{name}</dt>
                 <dd>{description}</dd>
               </>
             ))}
           </dl>
-        ) : <ContributionWalls sample={sampleActivity} />}
+        ))}
       </section>
     ))}
   </article>
@@ -105,6 +110,7 @@ const sampleActivity = true;
     line-height: var(--leading-relaxed);
     text-wrap: pretty;
   }
+  .intro [data-language-variant]:not([hidden]) { display: contents; }
   .motto {
     grid-area: 1 / 2 / 3 / 3;
     justify-self: center;
@@ -135,6 +141,7 @@ const sampleActivity = true;
   section { margin-top: var(--space-8); }
   h2 {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
     gap: var(--space-2);
@@ -149,8 +156,10 @@ const sampleActivity = true;
     font-weight: 400;
     letter-spacing: normal;
   }
-  dl {
+  dl:not([hidden]) {
     display: grid;
+  }
+  dl {
     grid-template-columns: 8.5rem 1fr;
     align-items: baseline;
     gap: 0.375rem var(--space-6);
@@ -158,6 +167,7 @@ const sampleActivity = true;
     font-size: 0.9375rem;
     line-height: var(--leading-normal);
   }
+  dl:lang(en) { grid-template-columns: 12rem minmax(0, 1fr); }
   dt {
     font-size: 0.875rem;
     font-weight: 550;
@@ -178,5 +188,7 @@ const sampleActivity = true;
     address { grid-column: 1 / -1; }
     address a { min-height: 2rem; }
     dl { grid-template-columns: 5rem 1fr; gap: var(--space-2) var(--space-3); }
+    dl:lang(en) { grid-template-columns: minmax(0, 1fr); }
+    dl:lang(en) dt:not(:first-child) { margin-top: var(--space-2); }
   }
 </style>

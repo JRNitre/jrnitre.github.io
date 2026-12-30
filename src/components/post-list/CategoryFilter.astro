@@ -5,7 +5,7 @@
  */
 import Chip from '../ui/Chip.astro';
 import { getCategoryCounts, getSortedPosts } from '../../lib/posts';
-import { UI } from '../../config/ui';
+import { EN, UI } from '../../config/ui';
 
 interface Props {
   /** Current category ID; empty means "All". */
@@ -18,6 +18,6 @@ const items = [{ id: '', name: UI.categories.all, count: posts.length, href: '/a
 const isCurrent = (id: string) => id === (current ?? '');
 ---
 
-<nav aria-label={UI.categories.filter} class="hidden flex-wrap gap-2 border-b border-line-muted py-4 lg:flex">
+<nav data-en-label={EN.filter} aria-label={UI.categories.filter} class="hidden flex-wrap gap-2 border-b border-line-muted py-4 lg:flex">
   {items.map((i) => <Chip href={i.href} label={i.name} count={i.count} active={isCurrent(i.id)} />)}
 </nav>

@@ -1,5 +1,5 @@
 ---
-import { UI } from '../../config/ui';
+import { EN, LOCALE, MENU_LANGUAGE_NAMES, MENU_TEXT, UI } from '../../config/ui';
 import type { NavKey } from './nav';
 import Icon from '../ui/Icon.astro';
 import { getUpdatedPosts } from '../../lib/posts';
@@ -8,15 +8,17 @@ interface Props {
   articleTitle?: string;
 }
 const { current, articleTitle } = Astro.props;
+const menuText = MENU_TEXT[LOCALE.lang];
 const links = [
-  { label: UI.island.posts, href: '/archive/', active: current === 'posts' },
+  { key: 'posts', href: '/archive/', active: current === 'posts' },
   {
-    label: UI.island.index,
+    key: 'index',
     href: '/archive/tag/',
     active: current === 'tags' || current === 'category',
   },
-  { label: UI.island.about, href: '/about/', active: current === 'about' },
-];
+  { key: 'about', href: '/about/', active: current === 'about' },
+] as const;
+const currentMenuKey = links.find((link) => link.active)?.key ?? 'menu';
 const posts = (await getUpdatedPosts()).map(
   ({ slug, title, description, category, tags, categoryId, tagIds, dateText }) => ({
     slug,
@@ -32,31 +34,64 @@ const posts = (await getUpdatedPosts()).map(
 ---
 
 <header id="top" class:list={{ reading: articleTitle }} data-posts={JSON.stringify(posts)}>
-  <nav data-swup-preload-all aria-label={UI.island.navigation}>
-    <a href="/" class="identity" aria-label={UI.island.home}
+  <nav data-swup-preload-all aria-label={menuText.navigation}>
+    <a href="/" class="identity" aria-label={menuText.home}
       ><img src="/avatar.svg" width="34" height="34" alt="" /></a
     >
     {!articleTitle && (
       <div class="mainlinks">
         {links.map((link) => (
-          <a href={link.href} aria-current={link.active ? 'page' : undefined}>{link.label}</a>
+          <a href={link.href} aria-current={link.active ? 'page' : undefined}>
+            <span class="measure" aria-hidden="true" data-menu-text={link.key}>{menuText[link.key]}</span>
+            <span class="nav-label" data-menu-text={link.key}>{menuText[link.key]}</span>
+          </a>
         ))}
+        <button type="button" class="more" aria-label={menuText.more} aria-controls="header-menu" aria-expanded="false">
+          <Icon name="ellipsis" size={18} />
+        </button>
       </div>
     )}
-    <button class="hamb" aria-controls="mobile-links" aria-expanded="false">
+    <button class="hamb" aria-controls="header-menu" aria-expanded="false">
       {articleTitle ? (
         <>
-          <span class="sr-only">{UI.island.articleMenu}</span>
-          <span data-reading-title={articleTitle}>{articleTitle}</span>
+          <span class="sr-only" data-menu-text="articleMenu">{menuText.articleMenu}</span>
+          <span data-reading-title={articleTitle} lang={LOCALE.lang}>{articleTitle}</span>
           <Icon name="chevron-down" size={15} />
         </>
       ) : (
-        <>{links.find((l) => l.active)?.label ?? UI.island.menu} <Icon name="menu" /></>
+        <><span data-menu-text={currentMenuKey}>{menuText[currentMenuKey]}</span><Icon name="menu" /></>
       )}
     </button>
   </nav>
+  <div id="header-menu" hidden>
+    <div class="destinations">
+      {links.map((link) => (
+        <a href={link.href} data-menu-text={link.key} aria-current={link.active ? 'page' : undefined}>{menuText[link.key]}</a>
+      ))}
+    </div>
+    {articleTitle && (
+      <div class="actions">
+        <button data-share hidden aria-live="polite"><span data-menu-text="share">{menuText.share}</span><Icon name="share" /></button>
+        <button data-copy-article aria-live="polite"><span data-menu-text="copyLink">{menuText.copyLink}</span><Icon name="link" /></button>
+        <button data-top><span data-menu-text="backToTop">{menuText.backToTop}</span><span id="pct">0%</span><Icon name="arrow-up" /></button>
+      </div>
+    )}
+    <div class="languages">
+      <p id="language-label" data-menu-text="language">{menuText.language}</p>
+      <ul role="list" aria-labelledby="language-label">
+        {Object.entries(MENU_LANGUAGE_NAMES).map(([lang, name]) => (
+          <li>
+            <button type="button" data-menu-language={lang} lang={lang} aria-pressed={lang === LOCALE.lang ? 'true' : 'false'}>
+              {name}<span class="language-check" aria-hidden="true">✓</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
   <div class="finder" role="search">
     <button
+      data-en-label={EN.search.open}
       data-search
       title="Ctrl / ⌘ K"
       aria-label={UI.island.search}
@@ -65,25 +100,16 @@ const posts = (await getUpdatedPosts()).map(
     >
     <input
       id="query"
+      data-en-label={EN.search.open}
       aria-controls="results"
       aria-label={UI.island.search}
       placeholder={UI.island.placeholder}
       autocomplete="off"
     />
-    <button data-act="clear" aria-label={UI.island.close}><Icon name="close" size={19} /></button>
+    <button data-en-label={EN.search.close} data-act="clear" aria-label={UI.island.close}><Icon name="close" size={19} /></button>
   </div>
   <div id="search-panel">
     <div id="results" aria-live="polite"></div>
-  </div>
-  <div id="mobile-links" hidden>
-    <div class="destinations">{links.map((link) => <a href={link.href}>{link.label}</a>)}</div>
-    {articleTitle && (
-      <div class="actions">
-        <button data-share hidden aria-live="polite"><span>{UI.island.share}</span><Icon name="share" /></button>
-        <button data-copy-article aria-live="polite"><span>{UI.post.copyLink}</span><Icon name="link" /></button>
-        <button data-top>{UI.post.backToTop}<span id="pct">0%</span><Icon name="arrow-up" /></button>
-      </div>
-    )}
   </div>
 </header>
 <style>
@@ -103,23 +129,23 @@ const posts = (await getUpdatedPosts()).map(
   nav,
   .finder,
   #search-panel,
-  #mobile-links {
+  #header-menu {
     border-radius: 12px;
     background: var(--float);
     box-shadow: inset 0 0 0 1px var(--nav-edge);
   }
   @supports (backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px)) {
-    nav, .finder, #search-panel, #mobile-links {
+    nav, .finder, #search-panel, #header-menu {
       background: var(--nav-glass);
       -webkit-backdrop-filter: blur(12px) saturate(115%);
       backdrop-filter: blur(12px) saturate(115%);
     }
-    #search-panel, #mobile-links, .searching .finder {
+    #search-panel, #header-menu, .searching .finder {
       background: var(--color-surface-glass);
     }
   }
   @media (prefers-reduced-transparency: reduce) {
-    #top :is(nav, .finder, #search-panel, #mobile-links) {
+    #top :is(nav, .finder, #search-panel, #header-menu) {
       background: var(--float);
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
@@ -150,8 +176,7 @@ const posts = (await getUpdatedPosts()).map(
     font-size: 14px;
     font-weight: 500;
   }
-  nav a[aria-current],
-  nav a:hover,
+  nav .more[aria-expanded='true'],
   nav button:hover,
   .finder button:hover {
     color: var(--head);
@@ -187,8 +212,38 @@ const posts = (await getUpdatedPosts()).map(
     padding-inline: 6px;
   }
   .mainlinks a {
-    flex: 1;
-    min-width: 40px;
+    position: relative;
+    flex: 1 0 auto;
+    padding-inline: 4px;
+    font-size: 15px;
+    line-height: 20px;
+    color: var(--sub);
+  }
+  /* Only the selected-size copy participates in layout. */
+  .mainlinks .measure {
+    visibility: hidden;
+    font-weight: 600;
+  }
+  .mainlinks .nav-label {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    transform: scale(calc(14 / 15));
+    transition:
+      transform 180ms var(--ease),
+      color 180ms var(--ease),
+      font-weight 180ms var(--ease);
+  }
+  .mainlinks a:is(:hover, :focus-visible, [aria-current]) .nav-label {
+    transform: scale(1);
+  }
+  .mainlinks a[aria-current] .nav-label {
+    color: var(--head);
+    font-weight: 600;
+  }
+  .mainlinks .more {
+    flex: 0 0 36px;
   }
   nav :is(.mainlinks, .hamb) {
     transition: opacity 0.16s;
@@ -321,7 +376,7 @@ const posts = (await getUpdatedPosts()).map(
     display: flex;
     text-align: center;
   }
-  .reading #mobile-links {
+  .reading #header-menu {
     min-width: min(264px, 100vw - 24px);
     left: 50%;
     transform: translateX(-50%);
@@ -329,7 +384,8 @@ const posts = (await getUpdatedPosts()).map(
   .reading .destinations a {
     flex: 1;
   }
-  .actions {
+  .actions,
+  .languages {
     border-top: 1px solid var(--line);
     margin-top: 6px;
     padding-top: 6px;
@@ -342,11 +398,11 @@ const posts = (await getUpdatedPosts()).map(
     gap: 8px;
     padding: 10px 16px;
   }
-  #mobile-links :is(a,button):hover {
+  #header-menu :is(a, button):hover {
     background: var(--nav-hover);
     border-radius: 8px;
   }
-  #mobile-links {
+  #header-menu {
     position: absolute;
     top: calc(100% + 10px);
     width: 100%;
@@ -354,9 +410,29 @@ const posts = (await getUpdatedPosts()).map(
     max-height: calc(100dvh - 90px);
     overflow: auto;
   }
-  #mobile-links a {
+  .destinations a {
     display: block;
     padding: 10px 16px;
+  }
+  .languages p {
+    padding: 4px 16px;
+    color: var(--sub);
+    font-size: var(--text-ui-sm);
+  }
+  .languages button {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: 8px 16px;
+  }
+  .language-check {
+    color: var(--head);
+    visibility: hidden;
+  }
+  .languages button[aria-pressed='true'] .language-check {
+    visibility: visible;
   }
   @media (max-width: 767.98px) {
     #top {
@@ -380,13 +456,37 @@ const posts = (await getUpdatedPosts()).map(
     }
   }
   @media (min-width: 768px) {
-    #top:not(.reading) #mobile-links {
+    #top:not(.reading, .searching) {
+      width: min(320px, 100vw - 24px);
+    }
+    #top:not(.reading) #header-menu {
+      right: calc(var(--size) + var(--gap) + 6px);
+      width: 176px;
+    }
+    #top:not(.reading) .destinations {
       display: none;
+    }
+    #top:not(.reading) .languages {
+      border: 0;
+      margin: 0;
+      padding: 0;
     }
   }
   /* Let the existing spring take over from the outgoing header's geometry. */
   @media (prefers-reduced-motion: no-preference) {
     @starting-style {
+      .mainlinks a[data-entering] .nav-label {
+        color: var(--sub);
+        font-weight: 500;
+      }
+      .mainlinks a[data-entering]:not(:hover) .nav-label {
+        transform: scale(calc(14 / 15));
+      }
+      .mainlinks a[data-leaving] .nav-label {
+        color: var(--head);
+        font-weight: 600;
+        transform: scale(1);
+      }
       #top[data-morph]:not(.searching) {
         width: var(--previous-width);
       }

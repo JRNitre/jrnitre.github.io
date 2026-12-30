@@ -1,8 +1,14 @@
-import { UI } from '../config/ui';
+import { EN, UI, LOCALE, MENU_TEXT, type MenuLanguage, type MenuTextKey } from '../config/ui';
 import { initIslandSearch } from './island-search';
 import { readingRatio } from './progress';
 
 let lifetime: AbortController | undefined;
+let preferredMenuLanguage: MenuLanguage = LOCALE.lang;
+const menuLanguageKey = 'blog-menu-language';
+
+function isMenuLanguage(value: string | null | undefined): value is MenuLanguage {
+  return typeof value === 'string' && Object.hasOwn(MENU_TEXT, value);
+}
 
 // Swup clones the incoming header. Carry over the rendered widths, including
 // any in-flight search or page transition, before the old nodes disappear.
@@ -10,6 +16,15 @@ export function prepareIslandTransition(incoming?: Document) {
   const current = document.querySelector<HTMLElement>('#top');
   const next = incoming?.querySelector<HTMLElement>('#top');
   if (!current || !next || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  // Swup replaces the links, so seed their starting styles from the outgoing page.
+  const previous = current.querySelector('.mainlinks a[aria-current]')?.getAttribute('href');
+  for (const link of next.querySelectorAll('.mainlinks a')) {
+    const wasActive = link.getAttribute('href') === previous;
+    const active = link.hasAttribute('aria-current');
+    link.toggleAttribute('data-entering', active && !wasActive);
+    link.toggleAttribute('data-leaving', !active && wasActive);
+  }
 
   const finder = current.querySelector<HTMLElement>('.finder');
   if (!finder) return;
@@ -31,23 +46,82 @@ export function initIsland() {
   const trigger = root.querySelector<HTMLButtonElement>('[data-search]')!;
   const field = root.querySelector<HTMLInputElement>('#query')!;
   const searchPanel = initIslandSearch(root, signal);
-  const menu = root.querySelector<HTMLElement>('#mobile-links')!;
-  const toggle = root.querySelector<HTMLButtonElement>('.hamb')!;
-  function setMenu(open: boolean) {
-    menu.hidden = !open;
+  const menu = root.querySelector<HTMLElement>('#header-menu')!;
+  const toggle = nav.querySelector<HTMLButtonElement>('.hamb')!;
+  const more = nav.querySelector<HTMLButtonElement>('.more');
+  const languageButtons = menu.querySelectorAll<HTMLButtonElement>('[data-menu-language]');
+  const searching = () => root.classList.contains('searching');
+  let menuText = MENU_TEXT[preferredMenuLanguage];
+  let menuToggle: HTMLButtonElement | undefined;
+
+  function updateLogoLabel() {
+    logo.setAttribute('aria-label', searching() ? menuText.exitSearch : menuText.home);
+  }
+  function applyLanguage(language: MenuLanguage) {
+    const english = language === 'en';
+    const shell = document.querySelector<HTMLElement>('#swup-shell');
+    if (shell?.dataset.enTitle) {
+      document.title = english ? shell.dataset.enTitle : shell.dataset.zhTitle!;
+    }
+    // Keep rendered Markdown intact when switching between independent translations.
+    for (const scope of document.querySelectorAll<HTMLElement>('[data-language-scope]')) {
+      scope.lang = language;
+      for (const variant of scope.querySelectorAll<HTMLElement>('[data-language-variant]')) {
+        variant.hidden = variant.lang !== language;
+      }
+    }
+    for (const image of document.querySelectorAll<HTMLImageElement>('img[data-en-alt]')) {
+      image.dataset.zhAlt ??= image.alt;
+      image.alt = english ? image.dataset.enAlt! : image.dataset.zhAlt;
+    }
+    const feed = document.querySelector<HTMLElement>('[data-archive]');
+    if (feed) {
+      feed.lang = language;
+      feed.dispatchEvent(new Event('languagechange'));
+    }
+    for (const label of document.querySelectorAll<HTMLElement>('[data-en]')) {
+      label.dataset.zh ??= label.textContent ?? '';
+      label.textContent = english ? label.dataset.en! : label.dataset.zh;
+      label.lang = language;
+    }
+    for (const element of document.querySelectorAll<HTMLElement>('[data-en-label]')) {
+      element.dataset.zhLabel ??= element.getAttribute('aria-label') ?? '';
+      element.setAttribute('aria-label', english ? element.dataset.enLabel! : element.dataset.zhLabel);
+    }
+    const rss = document.querySelector<HTMLLinkElement>('link[type="application/rss+xml"]');
+    if (rss) rss.title = english ? EN.rss : UI.about.feedLink;
+    field.placeholder = english ? EN.search.placeholder : UI.island.placeholder;
+    root.lang = language;
+    menuText = MENU_TEXT[language];
+    nav.lang = menu.lang = language;
+    nav.setAttribute('aria-label', menuText.navigation);
+    more?.setAttribute('aria-label', menuText.more);
+    updateLogoLabel();
+    for (const label of root.querySelectorAll<HTMLElement>('[data-menu-text]')) {
+      const key = label.dataset.menuText as MenuTextKey;
+      label.textContent = menuText[key];
+    }
+    for (const button of languageButtons) {
+      button.setAttribute('aria-pressed', String(button.dataset.menuLanguage === language));
+    }
+  }
+  function setMenu(nextToggle?: HTMLButtonElement) {
+    menuToggle?.setAttribute('aria-expanded', 'false');
+    menuToggle = nextToggle;
+    menu.hidden = !menuToggle;
+    menuToggle?.setAttribute('aria-expanded', 'true');
     const percent = menu.querySelector('#pct');
-    if (open && percent) percent.textContent = Math.round(readingRatio() * 100) + '%';
-    toggle.setAttribute('aria-expanded', String(open));
+    if (menuToggle && percent) percent.textContent = Math.round(readingRatio() * 100) + '%';
   }
   function search(open: boolean) {
-    setMenu(false);
+    setMenu();
     if (open && searching()) {
       field.focus({ preventScroll: true });
       return;
     }
     root.classList.toggle('searching', open);
     trigger.setAttribute('aria-expanded', String(open));
-    logo.setAttribute('aria-label', open ? UI.island.exit : UI.island.home);
+    updateLogoLabel();
     nav
       .querySelectorAll<HTMLElement>(':scope > :not(.identity)')
       .forEach((item) => (item.inert = open));
@@ -58,13 +132,43 @@ export function initIsland() {
       searchPanel.reset();
     }
   }
-  const searching = () => root.classList.contains('searching');
-  toggle.onclick = (event) => {
-    setMenu(menu.hidden);
-    if (!menu.hidden && event.detail === 0) menu.querySelector('a')?.focus();
-  };
+  try {
+    const savedLanguage = localStorage.getItem(menuLanguageKey);
+    if (isMenuLanguage(savedLanguage)) preferredMenuLanguage = savedLanguage;
+  } catch {
+    // The in-memory choice still applies across Swup visits when storage is blocked.
+  }
+  applyLanguage(preferredMenuLanguage);
+  for (const button of languageButtons) {
+    button.addEventListener('click', () => {
+      const language = button.dataset.menuLanguage;
+      if (!isMenuLanguage(language)) return;
+      preferredMenuLanguage = language;
+      try {
+        localStorage.setItem(menuLanguageKey, language);
+      } catch {
+        // Keep the choice for the lifetime of this page.
+      }
+      applyLanguage(language);
+      const focus = menuToggle;
+      setMenu();
+      focus?.focus();
+    }, { signal });
+  }
+  for (const button of nav.querySelectorAll<HTMLButtonElement>('button[aria-controls="header-menu"]')) {
+    button.onclick = (event) => {
+      setMenu(menuToggle === button ? undefined : button);
+      if (menuToggle && event.detail === 0) {
+        menu.querySelector<HTMLElement>(button === more ? '[data-menu-language]' : '.destinations a')?.focus();
+      }
+    };
+  }
   root.addEventListener('focusout', (event) => {
-    if (event.relatedTarget instanceof Node && !root.contains(event.relatedTarget)) setMenu(false);
+    const next = event.relatedTarget;
+    if (menuToggle && next instanceof Node && next !== menuToggle && !menu.contains(next)) setMenu();
+  }, { signal });
+  window.addEventListener('resize', () => {
+    if (menuToggle && !menuToggle.getClientRects().length) setMenu();
   }, { signal });
   trigger.onclick = () => search(true);
   root.querySelector<HTMLButtonElement>('[data-act=clear]')!.onclick = () => {
@@ -82,8 +186,9 @@ export function initIsland() {
     'click',
     (e) => {
       if (!(e.target instanceof Element)) return;
-      if (!root.contains(e.target) || e.target.closest('#results a,#mobile-links a')) {
-        if (searching() || !menu.hidden) search(false);
+      if (searching() && (!root.contains(e.target) || e.target.closest('#results a'))) search(false);
+      if (menuToggle && !menuToggle.contains(e.target) && (!menu.contains(e.target) || e.target.closest('a'))) {
+        setMenu();
       }
     },
     { signal }
@@ -95,10 +200,15 @@ export function initIsland() {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         search(true);
-      } else if (e.key === 'Escape' && (searching() || !menu.hidden)) {
-        const focus = searching() ? trigger : toggle;
-        search(false);
-        focus.focus();
+      } else if (e.key === 'Escape') {
+        if (searching()) {
+          search(false);
+          trigger.focus();
+        } else if (menuToggle) {
+          const focus = menuToggle;
+          setMenu();
+          focus.focus();
+        }
       }
     },
     { signal }
@@ -146,22 +256,22 @@ export function initIsland() {
   const articleUrl = () => location.href.split('#')[0];
   let feedback = 0;
   const notify = (button: HTMLButtonElement, text: string) => {
-    copy.querySelector('span')!.textContent = UI.post.copyLink;
-    share.querySelector('span')!.textContent = UI.island.share;
+    copy.querySelector('span')!.textContent = menuText.copyLink;
+    share.querySelector('span')!.textContent = menuText.share;
     const label = button.querySelector('span')!;
     label.textContent = text;
     clearTimeout(feedback);
     feedback = window.setTimeout(() => {
-      label.textContent = button === copy ? UI.post.copyLink : UI.island.share;
+      label.textContent = button === copy ? menuText.copyLink : menuText.share;
     }, 1600);
   };
   signal.addEventListener('abort', () => clearTimeout(feedback));
   copy.onclick = async () => {
     try {
       await navigator.clipboard.writeText(articleUrl());
-      notify(copy, UI.post.copied);
+      notify(copy, menuText.copied);
     } catch {
-      notify(copy, UI.post.copyFailed);
+      notify(copy, menuText.copyFailed);
     }
   };
   if (typeof navigator.share === 'function') {
@@ -169,17 +279,17 @@ export function initIsland() {
     share.onclick = async () => {
       try {
         await navigator.share({ title: heading.dataset.readingTitle, url: articleUrl() });
-        setMenu(false);
+        setMenu();
         toggle.focus();
       } catch (error) {
         if (!(error instanceof DOMException && error.name === 'AbortError')) {
-          notify(share, UI.island.shareFailed);
+          notify(share, menuText.shareFailed);
         }
       }
     };
   }
   menu.querySelector<HTMLButtonElement>('[data-top]')!.onclick = () => {
-    setMenu(false);
+    setMenu();
     toggle.focus();
     history.replaceState(history.state, '', location.pathname + location.search);
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

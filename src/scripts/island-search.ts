@@ -1,4 +1,4 @@
-import { UI } from '../config/ui';
+import { EN, englishTopic, UI } from '../config/ui';
 import {
   excerptText, matchesField, matchPosts, searchPosts, urlOf,
   type SearchPost,
@@ -24,22 +24,23 @@ function highlight(container: HTMLElement, text: string, term: string) {
 
 type Match = keyof typeof UI.search.matched;
 
-function badge(kind: Match) {
+function badge(kind: Match, english: boolean) {
   const label = document.createElement('small');
   label.className = 'match-kind';
-  label.textContent = UI.search.matched[kind];
+  label.textContent = (english ? EN.search : UI.search).matched[kind];
   return label;
 }
 
-function articleLink(post: SearchPost, term: string, kind?: Match) {
+function articleLink(post: SearchPost, term: string, english: boolean, kind?: Match) {
   const link = document.createElement('a');
   link.href = urlOf(post);
   const title = document.createElement('strong');
   highlight(title, post.title, term);
   const detail = document.createElement('small');
-  const labels = [post.category, ...post.tags.map(name => '#' + name)];
-  highlight(detail, post.section ? post.category + ' › ' + post.section : labels.join(' · '), term);
-  if (kind) link.append(badge(kind));
+  const category = english ? englishTopic(post.category) : post.category;
+  const labels = [category, ...post.tags.map(name => '#' + (english ? englishTopic(name) : name))];
+  highlight(detail, post.section ? category + ' › ' + post.section : labels.join(' · '), term);
+  if (kind) link.append(badge(kind, english));
   link.append(title, detail);
 
   if (post.excerpt || kind === 'description') {
@@ -55,13 +56,14 @@ function articleLink(post: SearchPost, term: string, kind?: Match) {
   return link;
 }
 
-function archiveLinks(posts: SearchPost[], scope: 'category' | 'tag', term: string) {
+function archiveLinks(posts: SearchPost[], scope: 'category' | 'tag', term: string, english: boolean) {
   const items = new Map<string, { name: string; count: number }>();
   const q = term.toLowerCase();
   for (const post of posts) {
     const names = scope === 'tag' ? post.tags : [post.category];
     const ids = scope === 'tag' ? post.tagIds : [post.categoryId];
-    names.forEach((name, i) => {
+    names.forEach((original, i) => {
+      const name = english ? englishTopic(original) : original;
       const id = ids?.[i];
       if (!id || !(name.toLowerCase().includes(q) || id.toLowerCase().includes(q))) return;
       items.set(id, { name, count: (items.get(id)?.count ?? 0) + 1 });
@@ -74,8 +76,8 @@ function archiveLinks(posts: SearchPost[], scope: 'category' | 'tag', term: stri
     const label = document.createElement('strong');
     highlight(label, (scope === 'tag' ? '#' : '') + name, term);
     const detail = document.createElement('small');
-    detail.textContent = UI.count.posts(count);
-    link.append(badge(scope), label, detail);
+    detail.textContent = english ? EN.count(count) : UI.count.posts(count);
+    link.append(badge(scope, english), label, detail);
     return link;
   });
 }
@@ -94,14 +96,15 @@ export function initIslandSearch(root: HTMLElement, signal: AbortSignal) {
 
   function update() {
     cancel();
+    const english = root.lang === 'en';
     const query = field.value.trim();
     const tagsOnly = query.startsWith('#');
     const term = tagsOnly ? query.slice(1).trim() : query;
     const q = term.toLowerCase();
     const initial = term ? matchPosts(posts, term, [], tagsOnly ? 'tag' : 'all') : [];
     const archives = !query ? [] : [
-      ...(!tagsOnly ? archiveLinks(posts, 'category', term) : []),
-      ...archiveLinks(posts, 'tag', term),
+      ...(!tagsOnly ? archiveLinks(posts, 'category', term, english) : []),
+      ...archiveLinks(posts, 'tag', term, english),
     ];
 
     const render = (passages: SearchPost[], status = '') => {
@@ -109,7 +112,7 @@ export function initIslandSearch(root: HTMLElement, signal: AbortSignal) {
       const focused = document.activeElement;
       const href = focused instanceof HTMLAnchorElement && results.contains(focused) ? focused.href : null;
       const entries: HTMLAnchorElement[] = [];
-      if (!query) entries.push(...posts.slice(0, 5).map(post => articleLink(post, '')));
+      if (!query) entries.push(...posts.slice(0, 5).map(post => articleLink(post, '', english)));
       const related: HTMLAnchorElement[] = [];
       const remaining = new Map(passages.map(post => [urlOf(post), post]));
       for (const post of initial) {
@@ -117,18 +120,18 @@ export function initIslandSearch(root: HTMLElement, signal: AbortSignal) {
           : matchesField(post, 'category', q) ? 'category'
           : matchesField(post, 'tag', q) ? 'tag' : 'description';
         const url = urlOf(post);
-        const row = articleLink(remaining.get(url) ?? post, term, kind);
+        const row = articleLink(remaining.get(url) ?? post, term, english, kind);
         if (kind === 'title') entries.push(row);
         else related.push(row);
         remaining.delete(url);
       }
       entries.push(...archives, ...related);
       // Keep a chapter alongside the article only when it goes somewhere different.
-      for (const post of remaining.values()) entries.push(articleLink(post, term, 'body'));
+      for (const post of remaining.values()) entries.push(articleLink(post, term, english, 'body'));
       results.replaceChildren(...entries);
       if (status || !results.childElementCount) {
         const message = document.createElement('p');
-        message.textContent = status || UI.island.empty;
+        message.textContent = status || (english ? EN.search.empty : UI.island.empty);
         results.append(message);
       }
       if (href) (entries.find(link => link.href === href) ?? field).focus();
@@ -136,14 +139,14 @@ export function initIslandSearch(root: HTMLElement, signal: AbortSignal) {
     };
     if (!term || tagsOnly) return render([]);
 
-    render([], UI.search.searching);
+    render([], english ? EN.search.searching : UI.search.searching);
     const request = (pending = new AbortController());
     timer = window.setTimeout(async () => {
       try {
         const hits = await searchPosts(posts, term, request.signal, 'body');
         if (!request.signal.aborted) render(hits);
       } catch {
-        if (!request.signal.aborted) render([], UI.search.unavailable);
+        if (!request.signal.aborted) render([], english ? EN.search.unavailable : UI.search.unavailable);
       }
     }, 120);
   }

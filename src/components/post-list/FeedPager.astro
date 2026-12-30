@@ -1,7 +1,7 @@
 ---
 /** Static pagination links under a post list. */
 import PillButton from '../ui/PillButton.astro';
-import { UI } from '../../config/ui';
+import { EN, UI } from '../../config/ui';
 
 interface Props {
   prevHref?: string;
@@ -15,8 +15,8 @@ interface Props {
 const { prevHref, nextHref, page, moreLabel } = Astro.props;
 ---
 
-<nav aria-label={UI.list.pagination} class="flex items-center justify-center gap-4 pb-11 pt-7">
-  {prevHref && <PillButton href={prevHref} label={UI.list.prev} />}
-  {page && <span class="text-xs tabular-nums text-fg-muted">{UI.list.pageOf(page.current, page.total)}</span>}
-  {nextHref && <PillButton href={nextHref} label={moreLabel ?? UI.list.next} />}
+<nav data-en-label={EN.pagination} aria-label={UI.list.pagination} class="flex items-center justify-center gap-4 pb-11 pt-7">
+  {prevHref && <PillButton englishLabel={EN.prev} href={prevHref} label={UI.list.prev} />}
+  {page && <span data-en={EN.pageOf(page.current, page.total)} class="text-xs tabular-nums text-fg-muted">{UI.list.pageOf(page.current, page.total)}</span>}
+  {nextHref && <PillButton englishLabel={moreLabel ? EN.more : EN.next} href={nextHref} label={moreLabel ?? UI.list.next} />}
 </nav>

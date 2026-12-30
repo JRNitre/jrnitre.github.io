@@ -1,22 +1,22 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { UI } from '../config/ui';
+import { EN, UI } from '../config/ui';
 ---
 
-<Layout variant="list" title={UI.notFound.title}>
+<Layout variant="list" title={UI.notFound.title} englishTitle={EN.notFound.title}>
   <article class="px-4 pb-14 lg:px-12">
     <div class="mx-auto max-w-measure pt-12 lg:pt-24">
       <p class="m-0 font-mono text-sm text-accent">404</p>
-      <h1 class="m-0 mt-2 text-3xl font-bold leading-tight tracking-tight text-fg">{UI.notFound.title}</h1>
+      <h1 data-en={EN.notFound.title} class="m-0 mt-2 text-3xl font-bold leading-tight tracking-tight text-fg">{UI.notFound.title}</h1>
       <p class="m-0 mt-4 text-prose leading-relaxed text-fg-body">
-        {UI.notFound.description}
+        <span data-en={EN.notFound.description}>{UI.notFound.description}</span>
       </p>
       <div class="mt-8 flex flex-wrap gap-2">
         <a href="/" class="inline-flex h-9 items-center rounded-full bg-bg-muted px-4 text-sm text-fg hover:text-accent">
-          {UI.notFound.home}
+          <span data-en={EN.notFound.home}>{UI.notFound.home}</span>
         </a>
         <a href="/archive/" class="inline-flex h-9 items-center rounded-full bg-bg-muted px-4 text-sm text-fg hover:text-accent">
-          {UI.notFound.archive}
+          <span data-en={EN.notFound.archive}>{UI.notFound.archive}</span>
         </a>
       </div>
     </div>

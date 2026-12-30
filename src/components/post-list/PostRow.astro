@@ -5,7 +5,7 @@
  */
 import { Image } from 'astro:assets';
 import type { Post } from '../../lib/posts';
-import { UI } from '../../config/ui';
+import { EN, englishTopic, UI } from '../../config/ui';
 
 interface Props {
   post: Post;
@@ -17,8 +17,8 @@ const { post } = Astro.props;
 <a href={post.url} class="group flex min-w-0 items-start gap-4 py-5">
   <div class="min-w-0 flex-1">
     <p class="m-0 mb-1.5 text-xs tabular-nums text-fg-muted">
-      <b class="font-semibold text-accent">{post.category}</b> · <time datetime={post.isoDate}>{post.dateText}</time> ·{' '}
-      {UI.count.minutes(post.readingMinutes)}
+      <b data-en={englishTopic(post.category)} class="font-semibold text-accent">{post.category}</b> · <time datetime={post.isoDate}>{post.dateText}</time> ·{' '}
+      <span data-en={EN.minutes(post.readingMinutes)}>{UI.count.minutes(post.readingMinutes)}</span>
     </p>
     <h3 class="m-0 mb-1.5 text-lg leading-snug tracking-snug text-fg transition-colors duration-base group-hover:text-accent">
       {post.title}

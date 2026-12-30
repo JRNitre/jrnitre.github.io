@@ -3,7 +3,7 @@
  * Site footer: copyright, post license and theme credit, all set in FOOTER (config/site.ts).
  */
 import { FOOTER } from '../../config/site';
-import { UI } from '../../config/ui';
+import { EN, UI } from '../../config/ui';
 
 const year = new Date().getFullYear();
 const years = FOOTER.startYear && FOOTER.startYear < year ? `${FOOTER.startYear}–${year}` : `${year}`;
@@ -18,7 +18,7 @@ const linkClass = 'hover:text-fg hover:underline';
     {
       FOOTER.showCredit && (
         <>
-          {UI.footer.builtWith}{' '}
+          <span data-en={EN.builtWith}>{UI.footer.builtWith}</span>{' '}
           <a href="https://astro.build" target="_blank" rel="noopener noreferrer" class={linkClass}>Astro</a> &amp;{' '}
           <a href="https://github.com/AndyWang505/astro-theme-chapter" target="_blank" rel="noopener noreferrer" class={linkClass}>Chapter</a>
         </>
@@ -29,8 +29,8 @@ const linkClass = 'hover:text-fg hover:underline';
   {
     FOOTER.license && (
       <span class="inline-block">
-        {UI.footer.license}{' '}
-        <a href={FOOTER.license.url} target="_blank" rel="noopener noreferrer" class={linkClass}>{FOOTER.license.name}</a>{UI.footer.licenseSuffix}
+        <span data-en={EN.license}>{UI.footer.license}</span>{' '}
+        <a href={FOOTER.license.url} target="_blank" rel="noopener noreferrer" class={linkClass}>{FOOTER.license.name}</a><span data-en="">{UI.footer.licenseSuffix}</span>
       </span>
     )
   }

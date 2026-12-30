@@ -2,7 +2,7 @@
 import '../../styles/metadata.css';
 import { execFileSync } from 'node:child_process';
 import ArticleMark from './ArticleMark.astro';
-import { UI } from '../../config/ui';
+import { ARTICLE_INFO_EN as english, ARTICLE_TERMS_EN, UI } from '../../config/ui';
 import { formatListDate, tagHref } from '../../lib/posts-core';
 import type { Post } from '../../lib/posts';
 
@@ -17,6 +17,7 @@ interface ReferenceGroup {
 const { post } = Astro.props;
 const { data, filePath: file, rendered } = post.entry;
 const labels = UI.articleInfo;
+const aiStatus = data.aiAssisted == null ? 'unknown' : data.aiAssisted ? 'yes' : 'no';
 const created = data.createdDate ?? post.pubDate;
 const updated = post.updatedDate ?? post.pubDate;
 const metadata = rendered?.metadata?.frontmatter as { referenceGroups?: ReferenceGroup[] } | undefined;
@@ -33,57 +34,60 @@ if (file) {
   }
 }
 ---
-<footer class="metadata-panel info mt-12 mx-auto max-w-measure" data-pagefind-ignore>
+<footer class="metadata-panel info mt-12 mx-auto max-w-measure" data-pagefind-ignore data-article-info>
   <div class="flex items-center gap-3 mb-5">
-    <h2>{labels.title}</h2>
+    <h2 data-en={english.title}>{labels.title}</h2>
     <ArticleMark />
   </div>
   <dl>
     <div>
-      <dt>{labels.commit}</dt>
+      <dt data-en={english.commit}>{labels.commit}</dt>
       <dd>{commit ? (
         <a href={'https://github.com/JRNitre/jrnitre.github.io/commit/' + commit} title={commit}>
           {commit.slice(0, 7)} <span aria-hidden="true">↗</span>
         </a>
-      ) : labels.missingCommit}</dd>
+      ) : <span data-en={english.missingCommit}>{labels.missingCommit}</span>}</dd>
     </div>
     <div>
-      <dt>{labels.created}</dt>
+      <dt data-en={english.created}>{labels.created}</dt>
       <dd><time datetime={created.toISOString()}>{formatListDate(created)}</time></dd>
     </div>
     <div>
-      <dt>{labels.updated}</dt>
+      <dt data-en={english.updated}>{labels.updated}</dt>
       <dd><time datetime={updated.toISOString()}>{formatListDate(updated)}</time></dd>
     </div>
     <div>
-      <dt>{labels.category}</dt>
-      <dd><a href={post.categoryHref}>{post.category}</a></dd>
+      <dt data-en={english.category}>{labels.category}</dt>
+      <dd><a href={post.categoryHref} data-en={ARTICLE_TERMS_EN.get(post.category)}>{post.category}</a></dd>
     </div>
     <div>
-      <dt>{labels.words}</dt>
-      <dd>{UI.count.words(post.wordCount)}</dd>
+      <dt data-en={english.words}>{labels.words}</dt>
+      <dd data-en={post.wordCount.toLocaleString('en-US')}>{UI.count.words(post.wordCount)}</dd>
     </div>
     <div>
-      <dt>{labels.ai}</dt>
-      <dd>{data.aiAssisted == null ? labels.unknown : data.aiAssisted ? labels.yes : labels.no}</dd>
+      <dt data-en={english.ai}>{labels.ai}</dt>
+      <dd data-en={english[aiStatus]}>{labels[aiStatus]}</dd>
     </div>
   </dl>
   <section>
-    <h3>{labels.tags}</h3>
+    <h3 data-en={english.tags}>{labels.tags}</h3>
     <div class="tags">{post.tags.map((tag, i) => (
-      <>{i > 0 && labels.separator}<a href={tagHref(post.tagIds[i])}>#{tag}</a></>
+      <>
+        {i > 0 && <span data-en={english.separator}>{labels.separator}</span>}
+        <a href={tagHref(post.tagIds[i])}>#<span data-en={ARTICLE_TERMS_EN.get(tag)}>{tag}</span></a>
+      </>
     ))}</div>
   </section>
   {groups.length > 0 && (
     <section>
-      <h3>{labels.references}</h3>
+      <h3 data-en={english.references}>{labels.references}</h3>
       <div class="sources">
         {groups.map(group => (
           <div>
-            {group.title && <h4>{group.title}</h4>}
+            {group.title && <h4 data-en={ARTICLE_TERMS_EN.get(group.title)}>{group.title}</h4>}
             <ul>
               {group.links.map(link => (
-                <li><a href={link.url} title={link.title} target="_blank" rel="noopener noreferrer">{link.label}</a></li>
+                <li><a data-en={ARTICLE_TERMS_EN.get(link.label)} href={link.url} title={link.title} target="_blank" rel="noopener noreferrer">{link.label}</a></li>
               ))}
             </ul>
           </div>

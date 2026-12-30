@@ -4,12 +4,12 @@ import FeedHeader from '../../../components/home/FeedHeader.astro';
 import CategoryFilter from '../../../components/post-list/CategoryFilter.astro';
 import PostGrid from '../../../components/post-list/PostGrid.astro';
 import { getUpdatedPosts } from '../../../lib/posts';
-import { UI } from '../../../config/ui';
+import { EN, UI } from '../../../config/ui';
 
 const posts = await getUpdatedPosts();
 ---
 
-<Layout variant="list" current="category" title={UI.categories.title}>
+<Layout englishTitle={EN.categories} variant="list" current="category" title={UI.categories.title}>
   <div class="post-feed pb-12">
     <FeedHeader as="h1" title={UI.categories.title} count={posts.length} />
     <CategoryFilter />

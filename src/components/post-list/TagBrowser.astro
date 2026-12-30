@@ -1,6 +1,6 @@
 ---
 import { FiFolder } from 'react-icons/fi';
-import { UI } from '../../config/ui';
+import { englishTopic, UI } from '../../config/ui';
 import { getTagCounts, getCategoryCounts } from '../../lib/posts';
 const [tags, categories] = await Promise.all([getTagCounts(), getCategoryCounts()]);
 const initial = (name: string) =>
@@ -25,10 +25,10 @@ const sections = [
   {
     sections.filter(({ groups }) => groups.length).map(({ kind, title, groups }) => (
       <section class={kind}>
-        <h2>{title}</h2>
+        <h2 data-en={englishTopic(title)}>{title}</h2>
         {groups.map((group) => (
           <div class="group-row">
-            {group.title && <h3>{group.title}</h3>}
+            {group.title && <h3 data-en={englishTopic(group.title)}>{group.title}</h3>}
             <ul>
               {group.items.map((item) => (
                 <li>
@@ -36,7 +36,7 @@ const sections = [
                     <span class="marker" aria-hidden="true">
                       {kind === 'tags' ? '#' : <FiFolder size={16} />}
                     </span>
-                    <span>{item.name}</span>
+                    <span data-en={englishTopic(item.name)}>{item.name}</span>
                     <small>{item.count}</small>
                   </a>
                 </li>

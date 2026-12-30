@@ -1,5 +1,5 @@
 ---
-import { UI } from '../config/ui';
+import { EN, UI } from '../config/ui';
 const faces = [
   '159.92404,439.89985 363.22979,490.35505 376.52304,680.45741',
   '358.43134,214.61022 525.96513,479.26074 390.93608,679.44955',
@@ -10,7 +10,7 @@ const faces = [
 ];
 ---
 
-<button aria-label={UI.island.replay} class="crane">
+<button aria-label={UI.island.replay} data-en-label={EN.about.replay} class="crane">
   <svg viewBox="0 0 1000 1000" aria-hidden="true">
     <g class="mesh">
       {
