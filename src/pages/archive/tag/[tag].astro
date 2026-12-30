@@ -16,7 +16,7 @@ const posts = (await getUpdatedPosts()).filter((p) => p.tagIds.includes(id));
 ---
 
 <Layout variant="list" current="tags" title={UI.tags.one(name)}>
-  <div class="px-4 pb-12 lg:px-10 wide:px-12">
+  <div class="post-feed pb-12">
     <nav aria-label={UI.nav.breadcrumb} class="flex gap-1.5 pt-6 text-sm text-fg-muted lg:pt-8">
       <a href="/archive/tag/" class="hover:text-accent">{UI.tags.title}</a>
       <span aria-hidden="true">›</span>

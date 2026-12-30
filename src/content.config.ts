@@ -17,6 +17,8 @@ const blog = defineCollection({
     // Optional: `toPost` falls back to the first paragraph of the body, then to the title.
     description: z.string().optional(),
     // Transform string to Date object
+    createdDate: z.coerce.date().optional(),
+    aiAssisted: z.boolean().optional(),
     pubDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),
     revisions: revisionsSchema,

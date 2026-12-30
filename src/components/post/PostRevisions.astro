@@ -17,7 +17,7 @@ const { revisions, standalone } = Astro.props;
     <button
       type="button"
       class="flex w-full items-center gap-2 text-xs text-fg-muted hover:text-fg"
-      aria-expanded="false"
+      aria-expanded="true"
       aria-controls="post-revisions"
       data-revisions-toggle
     >
@@ -27,7 +27,7 @@ const { revisions, standalone } = Astro.props;
     </button>
   </h2>
   <div id="post-revisions" class="history">
-    <ol data-revisions-list>
+    <ol>
       {revisions.map(({ version, date, changes }) => (
         <li class="revision">
           <div class="flex flex-wrap items-baseline justify-between gap-x-2 font-mono text-xs">
@@ -62,11 +62,8 @@ const { revisions, standalone } = Astro.props;
   button[aria-expanded='true'] .arrow {
     transform: rotate(180deg);
   }
-  /* Keep the inner list measurable even while it takes up no space in the panel. */
   .revisions:has(button[aria-expanded='false']) .history {
-    height: 0;
-    overflow: clip;
-    visibility: hidden;
+    display: none;
   }
   ol {
     padding: var(--space-1) 0 var(--space-3);

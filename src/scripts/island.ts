@@ -59,12 +59,14 @@ export function initIsland() {
   field.onkeydown = (e) => {
     if (e.key === 'Enter' && !e.isComposing) results.querySelector('a')?.click();
   };
-  function mobile(open: boolean) {
+  function setMenu(open: boolean) {
     menu.hidden = !open;
+    const percent = menu.querySelector('#pct');
+    if (open && percent) percent.textContent = Math.round(readingRatio() * 100) + '%';
     toggle.setAttribute('aria-expanded', String(open));
   }
   function search(open: boolean) {
-    mobile(false);
+    setMenu(false);
     if (open && searching()) {
       field.focus({ preventScroll: true });
       return;
@@ -85,7 +87,13 @@ export function initIsland() {
     }
   }
   const searching = () => root.classList.contains('searching');
-  toggle.onclick = () => mobile(menu.hidden);
+  toggle.onclick = (event) => {
+    setMenu(menu.hidden);
+    if (!menu.hidden && event.detail === 0) menu.querySelector('a')?.focus();
+  };
+  root.addEventListener('focusout', (event) => {
+    if (event.relatedTarget instanceof Node && !root.contains(event.relatedTarget)) setMenu(false);
+  }, { signal });
   trigger.onclick = () => search(true);
   root.querySelector<HTMLButtonElement>('[data-act=clear]')!.onclick = () => {
     search(false);
@@ -145,26 +153,56 @@ export function initIsland() {
     observer.observe(signature);
     signal.addEventListener('abort', () => observer.disconnect());
   }
-  const brief = nav.querySelector<HTMLButtonElement>('.brief');
-  if (!brief) return;
-  const pct = brief.querySelector('#pct')!;
-  let last = scrollY;
-  const expand = () => nav.classList.remove('compact');
-  brief.onclick = expand;
-  nav.onpointerenter = (e) => {
-    if (e.pointerType === 'mouse') expand();
+  const heading = nav.querySelector<HTMLElement>('[data-reading-title]');
+  if (!heading) return;
+
+  const copy = menu.querySelector<HTMLButtonElement>('[data-copy-article]')!;
+  const share = menu.querySelector<HTMLButtonElement>('[data-share]')!;
+  const articleUrl = () => location.href.split('#')[0];
+  let feedback = 0;
+  const notify = (button: HTMLButtonElement, text: string) => {
+    copy.querySelector('span')!.textContent = UI.post.copyLink;
+    share.querySelector('span')!.textContent = UI.island.share;
+    const label = button.querySelector('span')!;
+    label.textContent = text;
+    clearTimeout(feedback);
+    feedback = window.setTimeout(() => {
+      label.textContent = button === copy ? UI.post.copyLink : UI.island.share;
+    }, 1600);
   };
-  nav.addEventListener('focusin', expand);
-  window.addEventListener(
-    'scroll',
-    () => {
-      pct.textContent = Math.round(readingRatio() * 100) + '%';
-      if (searching() || !menu.hidden) return;
-      if (scrollY < 160 || scrollY < last - 4) expand();
-      else if (scrollY > 260 && scrollY > last && !nav.matches(':hover,:focus-within'))
-        nav.classList.add('compact');
-      if (Math.abs(scrollY - last) > 4) last = scrollY;
-    },
-    { passive: true, signal }
-  );
+  signal.addEventListener('abort', () => clearTimeout(feedback));
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(articleUrl());
+      notify(copy, UI.post.copied);
+    } catch {
+      notify(copy, UI.post.copyFailed);
+    }
+  };
+  if (typeof navigator.share === 'function') {
+    share.hidden = false;
+    share.onclick = async () => {
+      try {
+        await navigator.share({ title: heading.dataset.readingTitle, url: articleUrl() });
+        setMenu(false);
+        toggle.focus();
+      } catch (error) {
+        if (!(error instanceof DOMException && error.name === 'AbortError')) {
+          notify(share, UI.island.shareFailed);
+        }
+      }
+    };
+  }
+  menu.querySelector<HTMLButtonElement>('[data-top]')!.onclick = () => {
+    setMenu(false);
+    toggle.focus();
+    history.replaceState(history.state, '', location.pathname + location.search);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' });
+    const title = document.querySelector<HTMLElement>('#main h1');
+    if (title) {
+      title.tabIndex = -1;
+      title.focus({ preventScroll: true });
+    }
+  };
 }

@@ -41,6 +41,29 @@ const hasRight = Astro.slots.has('right');
 <html class="dark" lang={LOCALE.lang}>
   <head>
     <BaseHead title={pageTitle} description={description ?? SITE_DESCRIPTION} image={image} article={article} />
+    <script is:inline>
+      // Register before first paint for both direct loads and Swup navigation.
+      if (!customElements.get('orbital-horizon')) {
+        let seen = false;
+        customElements.define('orbital-horizon', class extends HTMLElement {
+          connectedCallback() {
+            let returning = seen;
+            try {
+              returning ||= sessionStorage.getItem('home-sunrise') === '1';
+              if (!returning) sessionStorage.setItem('home-sunrise', '1');
+            } catch {
+              // Fall back to once per document when storage is blocked.
+            }
+            seen = true;
+            // A reload keeps the still frame. Each newly inserted home gets a short sunrise.
+            const reload = document.readyState === 'loading' &&
+              performance.getEntriesByType('navigation')[0]?.type === 'reload';
+            this.classList.toggle('rising', !returning || !reload);
+            this.classList.toggle('returning', returning && !reload);
+          }
+        });
+      }
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main">{UI.skipToContent}</a>

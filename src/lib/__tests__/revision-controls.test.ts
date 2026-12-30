@@ -1,91 +1,44 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { initToc } from '../../scripts/toc';
 
-const button = () => document.querySelector<HTMLButtonElement>('[data-revisions-toggle]')!;
-const open = () => button().getAttribute('aria-expanded') === 'true';
-const desktop = { matches: true };
-let notify: () => void;
-const disconnect = vi.fn();
-
-function mount(baseHeight: number, historyHeight: number) {
+function mount() {
+  vi.stubGlobal('ResizeObserver', class {
+    observe() {}
+    disconnect() {}
+  });
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
   document.body.innerHTML = `
-    <div data-toc style="max-height: 700px; padding: 30px 10px">
+    <div data-toc>
       <div data-toc-panel>
-        <button data-revisions-toggle aria-expanded="false"></button>
-        <ol data-revisions-list></ol>
+        <button data-revisions-toggle aria-expanded="true"></button>
       </div>
     </div>`;
-  const panel = document.querySelector<HTMLElement>('[data-toc-panel]')!;
-  const list = document.querySelector<HTMLElement>('[data-revisions-list]')!;
-  panel.getBoundingClientRect = () => ({ height: baseHeight + (open() ? historyHeight : 0) }) as DOMRect;
-  list.getBoundingClientRect = () => ({ height: historyHeight }) as DOMRect;
   initToc();
-  return (height: number) => {
-    historyHeight = height;
-    notify();
-    vi.advanceTimersByTime(30);
-  };
+  return document.querySelector<HTMLButtonElement>('[data-revisions-toggle]')!;
 }
 
-describe('revision disclosure in the reading rail', () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-    desktop.matches = true;
-    vi.stubGlobal('matchMedia', (query: string) => query.includes('min-width') ? desktop : { matches: false });
-    vi.stubGlobal('ResizeObserver', class {
-      constructor(callback: () => void) { notify = callback; }
-      observe() {}
-      disconnect = disconnect;
-    });
-  });
-  afterEach(() => {
-    document.body.innerHTML = '';
-    initToc();
-    vi.useRealTimers();
-    vi.unstubAllGlobals();
-    disconnect.mockClear();
-  });
+afterEach(() => {
+  document.body.innerHTML = '';
+  initToc();
+  vi.unstubAllGlobals();
+});
 
-  it('counts both paddings and changes only when the entire list fits', () => {
-    const resize = mount(400, 240);
-    expect(open()).toBe(true);
-    resize(241);
-    expect(open()).toBe(false);
-    resize(240);
-    expect(open()).toBe(true);
-    resize(240);
-    expect(open()).toBe(true);
-  });
+it('preserves a manual fold on resize and allows reopening', () => {
+  const toggle = mount();
+  expect(toggle.getAttribute('aria-expanded')).toBe('true');
+  toggle.click();
+  window.dispatchEvent(new Event('resize'));
+  expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  toggle.click();
+  expect(toggle.getAttribute('aria-expanded')).toBe('true');
+});
 
-  it('leaves a long chapter list alone and respects manual choices until the next page', () => {
-    const resize = mount(800, 150);
-    expect(open()).toBe(false);
-    button().click();
-    resize(300);
-    expect(open()).toBe(true);
-    const old = button();
-    const resizeNext = mount(100, 200);
-    expect(disconnect).toHaveBeenCalledTimes(1);
-    old.click();
-    expect(old.getAttribute('aria-expanded')).toBe('true');
-    expect(open()).toBe(true);
-    button().click();
-    resizeNext(50);
-    expect(open()).toBe(false);
-  });
-
-  it('starts folded on small screens and re-evaluates the breakpoint on resize', () => {
-    desktop.matches = false;
-    mount(80, 120);
-    expect(open()).toBe(false);
-    desktop.matches = true;
-    window.dispatchEvent(new Event('resize'));
-    vi.advanceTimersByTime(30);
-    expect(open()).toBe(true);
-    desktop.matches = false;
-    window.dispatchEvent(new Event('resize'));
-    vi.advanceTimersByTime(30);
-    expect(open()).toBe(false);
-  });
+it('starts expanded on the next article and releases the previous button', () => {
+  const previous = mount();
+  previous.click();
+  const current = mount();
+  previous.click();
+  expect(previous.getAttribute('aria-expanded')).toBe('false');
+  expect(current.getAttribute('aria-expanded')).toBe('true');
 });

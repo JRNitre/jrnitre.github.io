@@ -11,6 +11,7 @@ export const LOCALE = {
 } as const;
 
 export const UI = {
+  separator: '｜',
   island: {
     replay: '重播纸鹤动画',
     top: '回到顶部 ↑',
@@ -20,7 +21,9 @@ export const UI = {
     navigation: '主导航',
     home: '返回首页',
     menu: '导航',
-    expand: '展开导航',
+    articleMenu: '文章菜单',
+    share: '分享文章',
+    shareFailed: '分享失败，请复制链接',
     search: '搜索',
     placeholder: '搜索文章、章节和标签',
     close: '关闭搜索',
@@ -108,12 +111,27 @@ export const UI = {
     subscribeText: '通过 RSS 阅读器获取新文章。',
     subscribeButton: '订阅 RSS',
   },
+  articleInfo: {
+    title: '文章信息',
+    commit: 'Git 提交',
+    missingCommit: '暂无记录',
+    created: '创建时间',
+    updated: '最后更新',
+    category: '分类',
+    words: '文章字数',
+    ai: 'AI 辅助编辑',
+    yes: '是',
+    no: '否',
+    unknown: '未注明',
+    tags: '标签',
+    separator: '，',
+    references: '参考链接',
+  },
   post: {
     typstFigure: 'Typst 插图',
     coverAlt: (title: string) => `《${title}》的封面`,
-    updated: (date: string) => `（更新于 ${date}）`,
+    published: '发布',
     readingTime: (n: number) => `预计阅读 ${n} 分钟`,
-    chapters: (n: number) => `${n} 个章节`,
     toc: '章节目录',
     tocNav: '章节目录',
     revisions: '修订记录',
@@ -163,6 +181,7 @@ export const UI = {
   },
   about: {
     title: '关于',
+    motto: '实事求是，力戒空谈',
     activity: '开发活动',
     period: '最近一年 · UTC',
     contributions: (count: number) => `${count.toLocaleString(LOCALE.dates)} 次贡献`,
@@ -202,8 +221,9 @@ export const UI = {
     total: (n: number) => `共 ${n} 篇文章`,
   },
   footer: {
-    license: '本站内容采用',
-    licenseSuffix: ' 许可协议，另有说明的除外。',
+    builtWith: '基于',
+    license: '本站内容为',
+    licenseSuffix: ' 协议',
   },
   notFound: {
     title: '页面未找到',

@@ -1,47 +1,81 @@
 ---
 import type { Post } from '../../lib/posts';
+import { formatListDate } from '../../lib/posts-core';
+
 interface Props {
   posts: Post[];
 }
 const { posts } = Astro.props;
+// Group by the same update date used for sorting, in the site time zone.
+const rows = posts.map((post) => {
+  const date = post.updatedDate ?? post.pubDate;
+  const label = formatListDate(date);
+  return { post, date, year: label.slice(0, 4), monthDay: label.slice(5) };
+});
+const groups = Map.groupBy(rows, (row) => row.year);
 ---
 
-<ul class="post-grid">
-  {
-    posts.map((post) => (
-      <li>
-        <a class="title" href={post.url} title={post.title}>
-          {post.title}
-        </a>
-        <a href={post.categoryHref}>{post.category}</a>
-        <time datetime={post.isoDate}>{post.dateText}</time>
-      </li>
-    ))
-  }
-</ul>
+{
+  Array.from(groups, ([year, items]) => (
+    <section>
+      <h2>{year}</h2>
+      <ul class="post-grid">
+        {items.map(({ post, date, monthDay }) => (
+          <li>
+            <a class="title" data-swup-animation="article" href={post.url} title={post.title}>{post.title}</a>
+            <a href={post.categoryHref}>{post.category}</a>
+            <time datetime={date.toISOString()}>{monthDay}</time>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))
+}
 <style>
+  @font-face {
+    font-family: 'Orbital Digits';
+    src: url('/orbital-digits.woff2') format('woff2');
+    font-display: swap;
+    unicode-range: U+002E, U+0030-0039;
+  }
+  h2, time {
+    font-family: 'Orbital Digits', var(--mono);
+    font-weight: 400;
+  }
+  section + section {
+    margin-top: 2rem;
+  }
+  h2 {
+    margin: 0 0 1rem;
+    font-size: 16px;
+    line-height: 1.25;
+    letter-spacing: 0.04em;
+    color: var(--nav-ink);
+  }
   .post-grid {
     margin: 0;
     padding: 0;
     list-style: none;
   }
+  li + li {
+    border-top: 1px solid var(--line);
+  }
   li {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto 11ch;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     gap: 32px;
     align-items: center;
-    padding: 14px 0;
+    padding: 12px 0;
     color: var(--sub);
     text-align: right;
-    font-size: 14px;
+    font-size: 12px;
   }
   .title {
     text-align: left;
-    font-weight: 600;
-    color: var(--head);
-    font-size: 19px;
+    font-weight: 500;
+    color: var(--ink);
+    font-size: 16px;
     line-height: 1.45;
-    letter-spacing: -0.02em;
   }
   a {
     overflow: hidden;
@@ -53,17 +87,33 @@ const { posts } = Astro.props;
     color: var(--gold);
   }
   time {
-    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.25;
   }
   @media (max-width: 767.98px) {
     li {
       grid-template-columns: minmax(0, 1fr) fit-content(30%) auto;
       gap: 10px;
-      font-size: 12px;
-      padding: 13px 0;
+      padding: 11px 0;
     }
     .title {
-      font-size: 16px;
+      font-size: 15px;
+    }
+  }
+  /* The original glyph reserves its width even while the symbol is visible. */
+  @media (prefers-reduced-motion: no-preference) {
+    .title :global(.decoding) {
+      position: relative;
+      color: transparent;
+    }
+    .title :global(.decoding)::after {
+      content: attr(data-symbol);
+      position: absolute;
+      inset: 0;
+      text-align: center;
+      font-family: var(--mono);
+      color: var(--link);
+      opacity: .8;
     }
   }
 </style>

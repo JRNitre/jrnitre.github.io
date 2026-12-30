@@ -10,6 +10,7 @@ export interface IconDef {
 }
 
 export const icons = {
+  share: { viewBox: '0 0 24 24', strokeWidth: 2, body: '<path d="M12 15V3m-4 4 4-4 4 4M7 10H4v11h16V10h-3"/>' },
   search: { viewBox: '0 0 24 24', strokeWidth: 2.2, body: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>' },
   moon: { viewBox: '0 0 24 24', strokeWidth: 2, body: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>' },
   sun: {

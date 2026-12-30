@@ -29,6 +29,14 @@
   margin: 0 0 1.2em;
 }
 
+[data-article-body] :is(h1, h2, h3, h4, h5, h6) {
+  --color-fg-default: var(--crane);
+  color: var(--crane);
+}
+[data-article-body] h2::before {
+  --color-accent: var(--crane);
+}
+
 /* Headings: h2 = numbered chapter, matching the chapter TOC */
 .article-prose h2 {
   margin: 2em 0 0.6em;

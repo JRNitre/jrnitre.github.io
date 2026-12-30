@@ -15,7 +15,7 @@ logic-analyzer {
   background: var(--surface);
   overflow: hidden;
   color: var(--ink);
-  font: 13px/1.45 var(--font-sans);
+  font: 12px/1.45 var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
 .dark logic-analyzer {
@@ -36,7 +36,7 @@ logic-analyzer {
 .la-header svg { color: var(--color-accent); }
 .la-title {
   flex: 1 1 145px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -50,7 +50,7 @@ logic-analyzer {
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   background: transparent;
-  font: 16px/1 var(--font-mono);
+  font: 15px/1 var(--font-mono);
   color: var(--ink);
 }
 .la-button:nth-child(2), .la-button:last-of-type {

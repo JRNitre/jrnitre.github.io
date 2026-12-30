@@ -32,14 +32,21 @@ const linkClass = 'text-accent hover:underline';
 <Layout variant="list" current="about" title={UI.about.title}>
   <article class="px-4 pb-14 lg:px-12">
     <div class="mx-auto max-w-measure">
-      <header class="pt-6 lg:pt-12">
-        <div class="flex items-center gap-5">
+      <header class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 pt-6 lg:pt-12">
+        <div class="flex items-center gap-2 sm:gap-5">
           <Crane />
           <div class="min-w-0">
-            <h1 class="m-0 text-4xl font-bold leading-tight tracking-tight text-[var(--crane)]">{AUTHOR.name}</h1>
-            <p class="m-0 mt-1 text-base text-fg-muted">{AUTHOR.role}</p>
+            <h1 class="m-0 text-3xl font-bold leading-tight tracking-tight text-[var(--crane)] sm:text-4xl">{AUTHOR.name}</h1>
+            <p class="m-0 mt-1 whitespace-nowrap text-base max-[359px]:text-sm text-fg-muted">{AUTHOR.role}</p>
           </div>
         </div>
+        <img
+          class="motto col-start-2 row-start-1 row-end-3 w-auto sm:mr-6"
+          src="/shishi_qiushi_lijie_kongtan.png"
+          width="402"
+          height="828"
+          alt={UI.about.motto}
+        />
         <ul class="m-0 mt-5 flex list-none flex-wrap gap-2 p-0">
           {
             links.map((l) => (
@@ -111,3 +118,27 @@ const linkClass = 'text-accent hover:underline';
     </div>
   </article>
 </Layout>
+
+<style>
+  .motto {
+    height: clamp(110px, 32vw, 130px);
+    opacity: 0.9;
+  }
+
+  :global(html.dark) .motto {
+    filter: invert(1);
+    opacity: 0.8;
+  }
+
+  @media (min-width: 640px) {
+    .motto {
+      height: clamp(160px, 19vw, 190px);
+    }
+  }
+
+  @media (max-width: 359px) {
+    header :global(.crane) {
+      width: 64px;
+    }
+  }
+</style>

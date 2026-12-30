@@ -1,4 +1,5 @@
 ---
+import ArticleInfo from '../components/post/ArticleInfo.astro';
 import ArticleMark from '../components/post/ArticleMark.astro';
 import { render, type CollectionEntry } from 'astro:content';
 import Layout from './Layout.astro';
@@ -8,7 +9,7 @@ import SeriesNav from '../components/post/SeriesNav.astro';
 import PostBody from '../components/post/PostBody.astro';
 import PostFooter from '../components/post/PostFooter.astro';
 import ChapterToc from '../components/post/ChapterToc.astro';
-import { getPrevNext, getRelatedPosts, getSeriesOf } from '../lib/posts';
+import { getRelatedPosts, getSeriesOf } from '../lib/posts';
 import { toPost } from '../lib/posts-core';
 import { buildChapters } from '../lib/toc';
 
@@ -22,8 +23,7 @@ const { headings } = await render(entry);
 const chapters = buildChapters(headings);
 const hasToc = chapters.length >= 2;
 const hasRevisions = post.revisions.length > 0;
-const [{ prev, next }, related, series] = await Promise.all([
-  getPrevNext(entry.id),
+const [related, series] = await Promise.all([
   getRelatedPosts(entry.id, 3),
   getSeriesOf(post),
 ]);
@@ -33,11 +33,12 @@ const [{ prev, next }, related, series] = await Promise.all([
   rightLabel={hasRevisions ? (hasToc ? UI.post.tocWithRevisions : UI.post.revisions) : UI.post.toc}
   article={{ headline: post.title, publishedTime: post.pubDate, modifiedTime: post.updatedDate, tags: post.tags }}>
   <article class="px-4 lg:px-8">
-    <PostHeader post={post} chapterCount={chapters.length} />
+    <PostHeader post={post} />
     <SeriesNav series={series} current={post} />
     <PostBody><slot /></PostBody>
-    <ArticleMark file={entry.filePath} />
-    <PostFooter prev={prev} next={next} related={related} />
+    <ArticleMark />
+    <ArticleInfo post={post} />
+    {related.length > 0 && <PostFooter related={related} />}
   </article>
   {(hasToc || hasRevisions) && <ChapterToc slot="right" chapters={chapters} revisions={post.revisions} />}
 </Layout>

@@ -1,12 +1,4 @@
-/**
- * Chapter TOC behaviour:
- * current/done chapter state, progress, smooth jump, mobile expand/collapse, copy link,
- * back to top (eased, cancellable scroll).
- * Safe to call on every page view; previous listeners are removed first.
- */
-import { readingRatio } from './progress';
-import { UI } from '../config/ui';
-
+/** Keep chapter highlighting, the navigation title and the mobile panel in sync. */
 /**
  * A heading becomes current once its top passes this line: below the header and
  * mobile TOC bar (130px), or the upper 30% of the viewport on tall screens.
@@ -17,51 +9,6 @@ let cleanup: (() => void) | undefined;
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-function initRevisions(root: HTMLElement, panel: HTMLElement) {
-  const button = panel.querySelector<HTMLButtonElement>('[data-revisions-toggle]');
-  const list = panel.querySelector<HTMLElement>('[data-revisions-list]');
-  if (!button || !list) return;
-
-  const desktop = window.matchMedia('(min-width: 1024px)');
-  const expanded = () => button.getAttribute('aria-expanded') === 'true';
-  const setExpanded = (open: boolean) => button.setAttribute('aria-expanded', String(open));
-  let manual = false;
-  let frame = 0;
-  const fit = () => {
-    frame = 0;
-    if (manual) return;
-    if (!desktop.matches) {
-      setExpanded(false);
-      return;
-    }
-    // The panel includes the chapter links, history heading and action buttons.
-    const style = getComputedStyle(root);
-    const available = parseFloat(style.maxHeight) - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
-    const height = panel.getBoundingClientRect().height + (expanded() ? 0 : list.getBoundingClientRect().height);
-    setExpanded(height <= available);
-  };
-  const schedule = () => {
-    if (!manual && !frame) frame = requestAnimationFrame(fit);
-  };
-  const toggle = () => {
-    manual = true;
-    setExpanded(!expanded());
-  };
-  const observer = new ResizeObserver(schedule);
-  observer.observe(panel);
-  observer.observe(list);
-  window.addEventListener('resize', schedule);
-  button.addEventListener('click', toggle);
-  fit();
-
-  return () => {
-    if (frame) cancelAnimationFrame(frame);
-    observer.disconnect();
-    window.removeEventListener('resize', schedule);
-    button.removeEventListener('click', toggle);
-  };
-}
-
 export function initToc(): void {
   cleanup?.();
   cleanup = undefined;
@@ -69,6 +16,14 @@ export function initToc(): void {
   const root = document.querySelector<HTMLElement>('[data-toc]');
   if (!root) return;
 
+  // Measure only on layout changes. CSS sticky handles scrolling and viewport height.
+  const size = new ResizeObserver(([entry]) => {
+    const height = entry.borderBoxSize?.[0]?.blockSize ?? root.offsetHeight;
+    root.style.setProperty('--toc-height', `${height}px`);
+  });
+  size.observe(root, { box: 'border-box' });
+
+  const heading = document.querySelector<HTMLElement>('[data-reading-title]');
   const total = Number(root.dataset.total) || 0;
   const links = [...root.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')];
   const chapterLinks = links.filter((a) => !a.classList.contains('sub'));
@@ -77,24 +32,29 @@ export function initToc(): void {
     .filter((t): t is { link: HTMLAnchorElement; el: HTMLElement } => t.el !== null);
   const toggle = root.querySelector<HTMLButtonElement>('[data-toc-toggle]');
   const panel = root.querySelector<HTMLElement>('[data-toc-panel]');
-  const cleanupRevisions = panel && initRevisions(root, panel);
+  const revisions = panel?.querySelector<HTMLButtonElement>('[data-revisions-toggle]');
+  const toggleRevisions = () => {
+    if (revisions) revisions.setAttribute('aria-expanded', String(revisions.getAttribute('aria-expanded') !== 'true'));
+  };
+  revisions?.addEventListener('click', toggleRevisions);
   const currentLabel = root.querySelector<HTMLElement>('[data-toc-current]');
   const counts = root.querySelectorAll<HTMLElement>('[data-toc-count]');
-  const bar = root.querySelector<HTMLElement>('[data-toc-bar]');
-  const progress = root.querySelector<HTMLElement>('[data-toc-progress]');
-  const copyButton = root.querySelector<HTMLButtonElement>('[data-copy-link]');
-  const copyLabel = root.querySelector<HTMLElement>('[data-copy-label]');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   let frame = 0;
   const update = () => {
     frame = 0;
-    let active = targets[0];
+    let active: (typeof targets)[number] | undefined;
     const line = activeLine();
     for (const t of targets) {
       if (t.el.getBoundingClientRect().top - line <= 1) active = t;
       else break;
     }
+    if (heading) {
+      const label = active?.link.querySelector('span')?.textContent || heading.dataset.readingTitle || '';
+      if (heading.textContent !== label) heading.textContent = label;
+    }
+    active ??= targets[0];
     const chapterNo = Number(active?.link.dataset.chapter) || 1;
 
     for (const link of links) {
@@ -109,10 +69,6 @@ export function initToc(): void {
     const title = chapterLink?.querySelector('span')?.textContent ?? '';
     if (currentLabel) currentLabel.textContent = `${pad(chapterNo)} · ${title}`;
     counts.forEach((c) => (c.textContent = `${chapterNo} / ${total}`));
-
-    const pct = Math.round(readingRatio() * 100);
-    if (bar) bar.style.width = `${pct}%`;
-    progress?.setAttribute('aria-valuenow', String(pct));
   };
   const onScroll = () => {
     if (!frame) frame = requestAnimationFrame(update);
@@ -143,61 +99,7 @@ export function initToc(): void {
     if (e.key === 'Escape' && isOpen()) setOpen(false, true);
   };
 
-  // Back to top: an eased scroll whose length follows the distance, cancelled as soon as the
-  // reader scrolls, touches or presses a key; the arrow launches; focus lands on the title.
-  let toTopFrame = 0;
-  const stopToTop = () => {
-    if (toTopFrame) cancelAnimationFrame(toTopFrame);
-    toTopFrame = 0;
-    window.removeEventListener('wheel', stopToTop);
-    window.removeEventListener('touchstart', stopToTop);
-    window.removeEventListener('keydown', stopToTop);
-  };
-  const focusTitle = () => {
-    const title = document.querySelector<HTMLElement>('#main h1');
-    if (!title) return;
-    if (!title.hasAttribute('tabindex')) title.setAttribute('tabindex', '-1');
-    title.focus({ preventScroll: true });
-  };
-  const backToTop = (button: HTMLElement) => {
-    setOpen(false);
-    history.replaceState(history.state, '', location.pathname + location.search);
-    button.classList.remove('launch');
-    void button.offsetWidth; // restart the arrow animation
-    button.classList.add('launch');
-    stopToTop();
-    const from = window.scrollY;
-    if (reduceMotion.matches || from < 2) {
-      window.scrollTo(0, 0);
-      focusTitle();
-      return;
-    }
-    const duration = Math.min(800, 300 + Math.sqrt(from) * 8);
-    const start = performance.now();
-    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-    const step = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
-      window.scrollTo(0, Math.round(from * (1 - ease(t))));
-      if (t < 1) toTopFrame = requestAnimationFrame(step);
-      else {
-        stopToTop();
-        focusTitle();
-      }
-    };
-    window.addEventListener('wheel', stopToTop, { passive: true });
-    window.addEventListener('touchstart', stopToTop, { passive: true });
-    window.addEventListener('keydown', stopToTop);
-    toTopFrame = requestAnimationFrame(step);
-  };
-
   const onLinkClick = (e: Event) => {
-    const top = (e.target as Element).closest<HTMLElement>('[data-back-top]');
-    if (top) {
-      e.preventDefault();
-      e.stopPropagation(); // the eased scroll replaces the #main jump (the link also has data-no-swup)
-      backToTop(top);
-      return;
-    }
     const link = (e.target as Element).closest<HTMLAnchorElement>('[data-toc-link]');
     if (!link) return;
     const target = document.getElementById(link.dataset.tocLink ?? '');
@@ -208,19 +110,6 @@ export function initToc(): void {
     history.replaceState(history.state, '', `#${encodeURIComponent(link.dataset.tocLink ?? '')}`);
   };
 
-  let copyTimer = 0;
-  const onCopy = async () => {
-    if (!copyLabel) return;
-    try {
-      await navigator.clipboard.writeText(location.href.split('#')[0]);
-      copyLabel.textContent = UI.post.copied;
-    } catch {
-      copyLabel.textContent = UI.post.copyFailed;
-    }
-    window.clearTimeout(copyTimer);
-    copyTimer = window.setTimeout(() => (copyLabel.textContent = UI.post.copyLink), 1500);
-  };
-
   if (targets.length) {
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -229,19 +118,16 @@ export function initToc(): void {
   toggle?.addEventListener('click', onToggle);
   document.addEventListener('keydown', onKey);
   root.addEventListener('click', onLinkClick);
-  copyButton?.addEventListener('click', onCopy);
 
   cleanup = () => {
-    cleanupRevisions?.();
+    size.disconnect();
+    revisions?.removeEventListener('click', toggleRevisions);
     window.removeEventListener('scroll', onScroll);
     window.removeEventListener('resize', onScroll);
     toggle?.removeEventListener('click', onToggle);
     document.removeEventListener('keydown', onKey);
     root.removeEventListener('click', onLinkClick);
-    copyButton?.removeEventListener('click', onCopy);
     if (frame) cancelAnimationFrame(frame);
-    stopToTop();
     window.clearTimeout(foldTimer);
-    window.clearTimeout(copyTimer);
   };
 }

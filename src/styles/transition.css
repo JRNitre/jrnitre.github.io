@@ -7,13 +7,13 @@
 html.is-changing .transition-swup-fade,
 html.is-changing .shell-right > * {
     transition:
-        opacity 0.4s var(--ease-standard),
-        translate 0.5s var(--ease-standard);
+        opacity 160ms var(--ease-standard),
+        translate 180ms var(--ease-standard);
 }
 
 html.is-leaving .transition-swup-fade,
 html.is-leaving .shell-right > * {
-    transition-duration: 0.22s;
+    transition-duration: 80ms;
 }
 
 html.is-animating .transition-swup-fade,
@@ -22,7 +22,24 @@ html.is-animating .shell-right > * {
 }
 
 html.is-rendering.is-animating .transition-swup-fade {
-    translate: 0 12px;
+    translate: 0 5px;
+}
+
+/* Swup waits for the home fade while the sun sets inside the same transition. */
+@media (prefers-reduced-motion: no-preference) {
+    html.is-leaving [data-view="home"] {
+        --sunset: 380ms;
+    }
+    html.is-leaving.to-article [data-view="home"] {
+        --sunset: 200ms;
+    }
+    html.is-leaving [data-view="home"] .transition-swup-fade {
+        transition: opacity calc(var(--sunset) * .47) ease-in-out calc(var(--sunset) * .53);
+    }
+    html.is-leaving [data-view="home"] .post-feed {
+        opacity: 0;
+        transition: opacity calc(var(--sunset) * .79) ease-in;
+    }
 }
 
 /* Mobile-only page parts above the content (author row, category bar): they fade with the
@@ -30,10 +47,10 @@ html.is-rendering.is-animating .transition-swup-fade {
    header is invisible and the content never visibly jumps. Desktop rails stay put. */
 @media (max-width: 1023.98px) {
     html.is-changing .transition-swup-mobile {
-        transition: opacity 0.4s var(--ease-standard);
+        transition: opacity 160ms var(--ease-standard);
     }
     html.is-leaving .transition-swup-mobile {
-        transition-duration: 0.22s;
+        transition-duration: 80ms;
     }
     html.is-animating .transition-swup-mobile {
         opacity: 0;

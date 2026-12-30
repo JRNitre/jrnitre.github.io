@@ -190,7 +190,9 @@ category: 'Writing'
 | `title` | Yes | |
 | `description` | Yes | |
 | `pubDate` | Yes | Any format `Date` can parse |
-| `updatedDate` | No | Shown next to the date when it differs |
+| `createdDate` | No | Creation date in the article footer. Defaults to `pubDate`. |
+| `updatedDate` | No | Last edit. The latest revision date takes precedence. Defaults to `pubDate`. |
+| `aiAssisted` | No | Set to `true` or `false` to disclose AI assistance. Omit if unspecified. |
 | `heroImage` | No | Path under `public/` |
 | `category` | Yes | One ID from `CATEGORIES` |
 | `tags` | Yes | One to three distinct IDs from `TAGS` |
@@ -199,6 +201,18 @@ category: 'Writing'
 - **Chapters**: `##` headings are numbered chapters; `###` headings are listed under them.
 - **Series**: add a tag to `SITE_SERIES` in `site.ts` and give each post in the series that tag.
 - **Categories and tags** must be listed in `site.ts`. `pnpm test` fails on unknown ones, which prevents a typo from creating a one-off tag.
+
+### Article references
+
+End the Markdown file with `## 参考链接` or `## 相关资料`. Use one HTTP or HTTPS link per list item. Optional third-level headings group links. The footer renders these lists in order, outside the chapter list and word count. Sections containing other prose remain in the article.
+
+```md
+## 参考链接
+
+### C++
+
+- [RAII](https://en.cppreference.com/w/cpp/language/raii.html)
+```
 
 ## Commands
 

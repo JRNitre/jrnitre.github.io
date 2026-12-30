@@ -1,16 +1,33 @@
+@property --reading-left {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+@property --reading-tint {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
 html.dark {
-  --crane: #adb3bc;
-  --nav-ink: #c2c7ce;
-  --paper: #14171b;
-  --code: #191d22;
-  --float: #20252b;
-  --head: #e8eaed;
-  --ink: #cfd3d8;
-  --sub: #9a9fa6;
-  --brand: #858b93;
-  --gold: #d6b06e;
-  --link: #8eafc1;
-  --line: #30353b;
+  /* Neutral surfaces keep the blue horizon and interactive accents distinct. */
+  --tone: 262;
+  --reading-weight: calc(var(--reading-tint) * 100%);
+  --paper: color-mix(in srgb, #000, #121212 var(--reading-weight));
+  --code: color-mix(in srgb, #0d0d0d, #1c1c1c var(--reading-weight));
+  --float: #191919;
+  --line: color-mix(in srgb, #303030, #323232 var(--reading-weight));
+  --brand: #909090;
+  --sub: #a3a3a3;
+  --crane: #bababa;
+  --ink: #c8c8c8;
+  --nav-ink: #dbdbdb;
+  --head: #ededed;
+  --gold: oklch(86% 0.075 var(--tone));
+  --link: oklch(79% 0.092 var(--tone));
+  --nav-glass: rgb(28 28 28 / 68%);
+  --nav-edge: rgb(255 255 255 / 12%);
+  --nav-hover: rgb(255 255 255 / 9%);
   --mono: 'JetBrains Mono Variable', Consolas, monospace;
   --ease: cubic-bezier(0.22, 0.72, 0.22, 1);
   --color-bg-default: var(--paper);
@@ -26,7 +43,7 @@ html.dark {
   --color-code-bg: var(--code);
   --color-code-header: var(--float);
   --color-surface-card: var(--code);
-  --color-surface-glass: rgb(27 31 36 / 0.86);
+  --color-surface-glass: rgb(19 19 19 / 90%);
   --color-surface-glass-fallback: var(--float);
   --header-height: 94px;
   scroll-padding-top: 110px;
@@ -40,6 +57,17 @@ html.dark {
   padding-top: 112px;
   min-height: calc(100svh - 148px);
   align-content: start;
+}
+.shell[data-view="home"] {
+  width: 100%;
+  max-width: none;
+}
+.post-feed {
+  max-width: 624px; /* 65% of 960px */
+  margin-inline: auto;
+}
+.shell[data-view="home"] .post-feed {
+  width: calc(100% - 40px);
 }
 .shell-center {
   min-width: 0;
@@ -87,7 +115,7 @@ html.dark {
 }
 #results a:hover,
 #results a:focus-visible {
-  background: #ffffff0c;
+  background: var(--nav-hover);
   color: var(--head);
 }
 #results small {

@@ -1,0 +1,145 @@
+---
+import { execFileSync } from 'node:child_process';
+import { UI } from '../../config/ui';
+import { formatListDate, tagHref } from '../../lib/posts-core';
+import type { Post } from '../../lib/posts';
+
+interface Props {
+  post: Post;
+}
+interface ReferenceGroup {
+  title: string;
+  links: { label: string; url: string; title?: string }[];
+}
+
+const { post } = Astro.props;
+const { data, filePath: file, rendered } = post.entry;
+const labels = UI.articleInfo;
+const created = data.createdDate ?? post.pubDate;
+const updated = post.updatedDate ?? post.pubDate;
+const metadata = rendered?.metadata?.frontmatter as { referenceGroups?: ReferenceGroup[] } | undefined;
+const groups = metadata?.referenceGroups ?? [];
+let commit = '';
+if (file) {
+  try {
+    commit = execFileSync('git', ['log', '-1', '--format=%H', '--', file], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+  } catch {
+    /* Source archives can be built without Git. */
+  }
+}
+---
+<footer class="info mx-auto max-w-measure" data-pagefind-ignore>
+  <h2>{labels.title}</h2>
+  <dl>
+    <div>
+      <dt>{labels.commit}</dt>
+      <dd>{commit ? (
+        <a href={'https://github.com/JRNitre/jrnitre.github.io/commit/' + commit} title={commit}>
+          {commit.slice(0, 7)} <span aria-hidden="true">↗</span>
+        </a>
+      ) : labels.missingCommit}</dd>
+    </div>
+    <div>
+      <dt>{labels.created}</dt>
+      <dd><time datetime={created.toISOString()}>{formatListDate(created)}</time></dd>
+    </div>
+    <div>
+      <dt>{labels.updated}</dt>
+      <dd><time datetime={updated.toISOString()}>{formatListDate(updated)}</time></dd>
+    </div>
+    <div>
+      <dt>{labels.category}</dt>
+      <dd><a href={post.categoryHref}>{post.category}</a></dd>
+    </div>
+    <div>
+      <dt>{labels.words}</dt>
+      <dd>{UI.count.words(post.wordCount)}</dd>
+    </div>
+    <div>
+      <dt>{labels.ai}</dt>
+      <dd>{data.aiAssisted == null ? labels.unknown : data.aiAssisted ? labels.yes : labels.no}</dd>
+    </div>
+  </dl>
+  <section>
+    <h3>{labels.tags}</h3>
+    <div class="tags">{post.tags.map((tag, i) => (
+      <>{i > 0 && labels.separator}<a href={tagHref(post.tagIds[i])}>#{tag}</a></>
+    ))}</div>
+  </section>
+  {groups.length > 0 && (
+    <section>
+      <h3>{labels.references}</h3>
+      <div class="sources">
+        {groups.map(group => (
+          <div>
+            {group.title && <h4>{group.title}</h4>}
+            <ul>
+              {group.links.map(link => (
+                <li><a href={link.url} title={link.title} target="_blank" rel="noopener noreferrer">{link.label}</a></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+</footer>
+
+<style>
+  @font-face {
+    font-family: 'Orbital Metadata';
+    src: url('/orbital-metadata.woff2') format('woff2');
+    font-display: swap;
+    unicode-range: U+002C, U+002E, U+0030-0039, U+0041-005A, U+0061-007A;
+  }
+  .info {
+    --columns: repeat(3, minmax(0, 1fr));
+    padding: clamp(16px, 3vw, 30px);
+    background: color-mix(in srgb, var(--paper) 60%, var(--code));
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    color: var(--sub);
+    font-size: var(--text-sm);
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+  h2, h3, h4, dt {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  h2 { font-size: var(--text-base); margin-bottom: 1.25rem; }
+  dt { font-family: 'Orbital Metadata', var(--font-sans); font-weight: 500; }
+  dd { font-family: 'Orbital Metadata', var(--mono); margin-top: 3px; }
+  dl {
+    display: grid;
+    grid-template-columns: var(--columns);
+    gap: 1rem;
+  }
+  section { margin-top: 1.4rem; }
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 0.65rem;
+  }
+  h3::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+  .sources { display: grid; gap: 1rem; }
+  .sources ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 0.35rem 1rem;
+  }
+  h4 { margin-bottom: 0.5rem; }
+  a:hover, a:focus-visible { color: var(--gold); text-decoration: underline; }
+  @container center (max-width: 640px) {
+    .info { --columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>

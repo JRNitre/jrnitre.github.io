@@ -1,49 +1,49 @@
 ---
 /** Article header: breadcrumb, title, byline (description stays on cards and meta only). */
-import { AUTHOR } from '../../config/site';
 import { UI } from '../../config/ui';
-import { formatLongDate } from '../../lib/posts-core';
 import type { Post } from '../../lib/posts';
 
 interface Props {
   post: Post;
-  chapterCount: number;
 }
 
-const { post, chapterCount } = Astro.props;
-const updated =
-  post.updatedDate && post.updatedDate.valueOf() !== post.pubDate.valueOf() ? formatLongDate(post.updatedDate) : undefined;
+const { post } = Astro.props;
 ---
 
-<header class="mx-auto max-w-measure ">
-  <nav aria-label={UI.nav.breadcrumb} class="flex gap-1.5 text-sm text-fg-muted">
-    <a href="/archive/" class="hover:text-accent">{UI.list.posts}</a>
-    <span aria-hidden="true">›</span>
-    <a href={post.categoryHref} class="hover:text-accent">{post.category}</a>
-  </nav>
-  <h1 data-pagefind-body class="m-0 mt-3 text-3xl lg:text-5xl font-bold leading-tight tracking-tight text-fg">{post.title}</h1>
-  <div class="mt-5 flex flex-wrap items-center gap-2.5 text-sm text-fg-muted">
-    <b class="font-semibold text-fg">{AUTHOR.name}</b>
-    <span aria-hidden="true">·</span>
-    <time datetime={post.isoDate}>{post.longDate}</time>
-    {updated && <span>{UI.post.updated(updated)}</span>}
-    <span aria-hidden="true">·</span>
-    <span class="tabular-nums">{UI.count.words(post.wordCount)}</span>
-    <span aria-hidden="true">·</span>
-    <span>{UI.post.readingTime(post.readingMinutes)}</span>
-    {
-      chapterCount >= 2 && (
-        <>
-          <span aria-hidden="true">·</span>
-          <span>{UI.post.chapters(chapterCount)}</span>
-        </>
-      )
-    }
-    {post.revisions.length > 0 && (
-      <span class="inline-flex items-center gap-2.5">
-        <span aria-hidden="true">·</span>
-        <span class="break-all">{post.revisions[0].version}</span>
-      </span>
-    )}
+<header class="mx-auto max-w-measure pt-4 lg:pt-0">
+  <h1 data-pagefind-body class="m-0 text-3xl lg:text-5xl font-bold leading-tight tracking-tight text-[var(--crane)]">{post.title}</h1>
+  <div style={`--separator: "${UI.separator}"`} class="metadata mt-5 text-sm text-fg-muted tabular-nums">
+    <span><a href={post.categoryHref} class="hover:text-accent">{post.category}</a></span>
+    <span>{UI.post.published} <time datetime={post.isoDate}>{post.dateText}</time></span>
+    <div>
+      <span>{UI.count.words(post.wordCount)}</span>
+      <span>{UI.post.readingTime(post.readingMinutes)}</span>
+    </div>
   </div>
 </header>
+
+<style>
+  .metadata > div {
+    display: flex;
+  }
+  .metadata {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 0.35rem;
+    overflow: hidden;
+  }
+  /* Clip the leading separator on each wrapped line. */
+  .metadata span {
+    position: relative;
+    margin-right: 1.5em;
+  }
+  .metadata span:last-child {
+    margin-right: 0;
+  }
+  .metadata span::before {
+    position: absolute;
+    right: calc(100% + 0.25em);
+    content: var(--separator) / '';
+    color: var(--color-fg-subtle);
+  }
+</style>

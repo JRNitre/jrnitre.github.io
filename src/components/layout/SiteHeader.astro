@@ -31,33 +31,29 @@ const posts = (await getUpdatedPosts()).map(
 );
 ---
 
-<header id="top" data-posts={JSON.stringify(posts)}>
-  <nav aria-label={UI.island.navigation}>
+<header id="top" class:list={{ reading: articleTitle }} data-posts={JSON.stringify(posts)}>
+  <nav data-swup-preload-all aria-label={UI.island.navigation}>
     <a href="/" class="identity" aria-label={UI.island.home}
       ><img src="/avatar.svg" width="34" height="34" alt="" /></a
     >
-    <div class="flex mainlinks">
-      {
-        links.map((link) => (
-          <a href={link.href} aria-current={link.active ? 'page' : undefined}>
-            {link.label}
-          </a>
-        ))
-      }
-    </div>
-    <button class="hamb" aria-controls="mobile-links" aria-expanded="false"
-      >{links.find((l) => l.active)?.label ?? UI.island.menu} <Icon name="menu" /></button
-    >
-    {
-      articleTitle && (
-        <button class="brief" aria-label={UI.island.expand}>
-          <>
-            <span>{articleTitle}</span>
-            <span id="pct">0%</span>
-          </>
-        </button>
-      )
-    }
+    {!articleTitle && (
+      <div class="mainlinks">
+        {links.map((link) => (
+          <a href={link.href} aria-current={link.active ? 'page' : undefined}>{link.label}</a>
+        ))}
+      </div>
+    )}
+    <button class="hamb" aria-controls="mobile-links" aria-expanded="false">
+      {articleTitle ? (
+        <>
+          <span class="sr-only">{UI.island.articleMenu}</span>
+          <span data-reading-title={articleTitle}>{articleTitle}</span>
+          <Icon name="chevron-down" size={15} />
+        </>
+      ) : (
+        <>{links.find((l) => l.active)?.label ?? UI.island.menu} <Icon name="menu" /></>
+      )}
+    </button>
   </nav>
   <div class="finder" role="search">
     <button
@@ -76,38 +72,59 @@ const posts = (await getUpdatedPosts()).map(
     <button data-act="clear" aria-label={UI.island.close}><Icon name="close" size={19} /></button>
   </div>
   <div id="results" aria-live="polite"></div>
-  <div id="mobile-links" hidden>{links.map((link) => <a href={link.href}>{link.label}</a>)}</div>
+  <div id="mobile-links" hidden>
+    <div class="destinations">{links.map((link) => <a href={link.href}>{link.label}</a>)}</div>
+    {articleTitle && (
+      <div class="actions">
+        <button data-share hidden aria-live="polite"><span>{UI.island.share}</span><Icon name="share" /></button>
+        <button data-copy-article aria-live="polite"><span>{UI.post.copyLink}</span><Icon name="link" /></button>
+        <button data-top>{UI.post.backToTop}<span id="pct">0%</span><Icon name="arrow-up" /></button>
+      </div>
+    )}
+  </div>
 </header>
 <style>
   #top {
-    --size: 46px;
+    --size: 38px;
     --gap: 10px;
     position: fixed;
-    inset: 32px 0 auto;
+    inset: 26px 0 auto;
     margin: auto;
-    width: min(304px, 100vw - 24px);
+    width: min(264px, 100vw - 24px);
     display: flex;
     gap: var(--gap);
     z-index: var(--z-header);
     color: var(--nav-ink);
-    font: 500 14px var(--font-sans);
+    font: 500 13px var(--font-sans);
   }
   nav,
   .finder,
-  #results {
-    background:
-      linear-gradient(180deg, #ffffff09, transparent 48%, #00000012), rgb(27 31 36 / 0.86);
-    border: 0;
-    box-shadow:
-      0 2px 5px #0003,
-      0 10px 28px #00000030;
-    -webkit-backdrop-filter: blur(24px) saturate(115%);
-    backdrop-filter: blur(24px) saturate(115%);
+  #results,
+  #mobile-links {
+    border-radius: 12px;
+    background: var(--float);
+    box-shadow: inset 0 0 0 1px var(--nav-edge);
+  }
+  @supports (backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px)) {
+    nav, .finder, #results, #mobile-links {
+      background: var(--nav-glass);
+      -webkit-backdrop-filter: blur(12px) saturate(115%);
+      backdrop-filter: blur(12px) saturate(115%);
+    }
+    #results, #mobile-links, .searching .finder {
+      background: var(--color-surface-glass);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    #top :is(nav, .finder, #results, #mobile-links) {
+      background: var(--float);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
   }
   nav,
   .finder {
     height: var(--size);
-    border-radius: 999px;
     display: flex;
     align-items: center;
     overflow: hidden;
@@ -123,56 +140,79 @@ const posts = (await getUpdatedPosts()).map(
     height: calc(var(--size) - 8px);
     display: grid;
     place-items: center;
-    border-radius: 999px;
+    border-radius: 10px;
   }
   nav .mainlinks,
   nav .hamb {
-    font-size: 16px;
-    font-weight: 600;
+    font-size: 14px;
+    font-weight: 500;
   }
   nav a[aria-current],
   nav a:hover,
   nav button:hover,
   .finder button:hover {
     color: var(--head);
-    background: #ffffff0e;
+    background: var(--nav-hover);
   }
   nav .identity,
   .finder button {
     flex: 0 0 var(--size);
     height: 100%;
-    color: var(--head);
+    color: var(--nav-ink);
+  }
+  nav .identity {
+    position: relative;
+  }
+  #top:not(.searching) nav .identity::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    transform: scaleY(var(--reading-left, 1));
+    height: 18px;
+    width: 1px;
+    background: color-mix(in oklch, var(--nav-ink) 24%, transparent);
   }
   .identity img {
-    width: 34px;
-    height: 34px;
+    filter: brightness(1.18);
+    width: 27px;
+    height: 27px;
   }
   nav .mainlinks {
     display: flex;
     flex: 1;
     gap: 1px;
-    padding-right: 5px;
+    padding-inline: 6px;
   }
   .mainlinks a {
     flex: 1;
     min-width: 40px;
   }
-  nav :is(.mainlinks, .hamb, .brief) {
+  nav :is(.mainlinks, .hamb) {
     transition: opacity 0.16s;
   }
-  nav .brief,
-  nav .hamb,
-  nav.compact .mainlinks,
-  nav.compact .hamb {
+  nav .hamb {
     display: none;
   }
-  nav.compact .brief {
+  #top.reading:not(.searching) {
+    width: min(340px, 100vw - 24px);
+  }
+  .reading nav .hamb {
     display: flex;
     flex: 1;
     min-width: 0;
-    gap: 10px;
+    gap: 8px;
     align-items: center;
-    padding: 0 12px 0 4px;
+    padding: 0 10px;
+    margin-right: 4px;
+  }
+  [data-reading-title] {
+    flex: 1;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .reading .hamb[aria-expanded="true"] svg {
+    transform: rotate(180deg);
   }
   #top {
     --spring: cubic-bezier(0.28, 0.8, 0.32, 1.025);
@@ -202,7 +242,11 @@ const posts = (await getUpdatedPosts()).map(
       corner-shape 0.46s var(--ease),
       background-color 0.2s;
   }
+  #top {
+    transition: width 0.46s var(--spring);
+  }
   #top.searching {
+    width: min(304px, 100vw - 24px);
     animation: island-gap 0.46s ease-in-out;
   }
   @keyframes island-gap {
@@ -228,13 +272,13 @@ const posts = (await getUpdatedPosts()).map(
   }
   #query::placeholder {
     color: var(--sub);
-    font-size: 14px;
-  }
-  .finder:focus-within {
-    background-color: rgb(34 39 45 / 0.9);
+    font-size: 13px;
   }
   #top :is(button, a):focus-visible {
     outline-offset: -4px;
+  }
+  #top :is(nav, .finder) :is(button, a):focus-visible {
+    outline-color: var(--nav-ink);
   }
   .finder :is(input, [data-act='clear']) {
     visibility: hidden;
@@ -251,30 +295,48 @@ const posts = (await getUpdatedPosts()).map(
     top: calc(100% + 10px);
     width: 100%;
     padding: 8px;
-    border-radius: 20px;
     max-height: 55svh;
     overflow: auto;
   }
   #results:empty {
     display: none;
   }
-  .brief span:first-child {
-    overflow: hidden;
-    text-overflow: ellipsis;
+  #pct {
+    margin-left: auto;
+    font: 12px var(--mono);
+    color: var(--sub);
   }
-  .brief span:last-child {
-    font: 13px var(--mono);
-    color: var(--gold);
+  .reading .destinations {
+    display: flex;
+    text-align: center;
   }
-
+  .reading .destinations a {
+    flex: 1;
+  }
+  .actions {
+    border-top: 1px solid var(--line);
+    margin-top: 6px;
+    padding-top: 6px;
+  }
+  .actions button:not([hidden]) {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 16px;
+  }
+  #mobile-links :is(a,button):hover {
+    background: var(--nav-hover);
+    border-radius: 8px;
+  }
   #mobile-links {
     position: absolute;
     top: calc(100% + 10px);
     width: 100%;
     padding: 10px;
-    border-radius: 20px;
-    background: var(--float);
-    box-shadow: 0 8px 24px #0004;
+    max-height: calc(100dvh - 90px);
+    overflow: auto;
   }
   #mobile-links a {
     display: block;
@@ -283,7 +345,7 @@ const posts = (await getUpdatedPosts()).map(
   @media (max-width: 767.98px) {
     #top {
       top: 21px;
-      --size: 44px;
+      --size: 40px;
       --gap: 8px;
     }
     nav .hamb {
@@ -297,15 +359,12 @@ const posts = (await getUpdatedPosts()).map(
     nav .mainlinks {
       display: none;
     }
-    #top {
-      transition: width 0.46s var(--spring);
-    }
     #top:not(.searching) {
-      width: min(214px, 100vw - 24px);
+      width: min(196px, 100vw - 24px);
     }
   }
   @media (min-width: 768px) {
-    #mobile-links {
+    #top:not(.reading) #mobile-links {
       display: none;
     }
   }

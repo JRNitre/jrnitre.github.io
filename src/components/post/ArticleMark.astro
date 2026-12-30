@@ -1,22 +1,3 @@
----
-import { execFileSync } from 'node:child_process';
-interface Props {
-  file?: string;
-}
-const { file } = Astro.props;
-let commit = '';
-if (file) {
-  try {
-    commit = execFileSync('git', ['log', '-1', '--format=%H', '--', file], {
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-    }).trim();
-  } catch {
-    /* Source archives can be built without Git. */
-  }
-}
----
-
 <div class="article-mark mx-auto max-w-measure my-12">
   <svg class="signature" aria-label="JRNitre" role="img" viewBox="0 0 185 78"
     ><path
@@ -28,16 +9,6 @@ if (file) {
       stroke-linejoin="round"
       fill="none"></path></svg
   >
-  {
-    commit && (
-      <a
-        class="text-sm text-fg-muted hover:text-accent"
-        href={'https://github.com/JRNitre/jrnitre.github.io/commit/' + commit}
-      >
-        Git · <code>{commit.slice(0, 7)}</code> ↗
-      </a>
-    )
-  }
 </div>
 <style>
   .signature {

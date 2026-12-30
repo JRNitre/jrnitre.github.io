@@ -7,9 +7,11 @@ const posts = await getUpdatedPosts();
 ---
 
 <Layout current="posts" title={UI.island.posts}>
-  <header class="flex items-baseline justify-between mb-7">
-    <h1 class="text-3xl font-bold">{UI.island.posts}</h1>
-    <span class="text-sm text-fg-muted">{UI.island.order}</span>
-  </header>
-  <PostGrid posts={posts} />
+  <div class="post-feed">
+    <header class="flex items-baseline justify-between mb-7">
+      <h1 class="text-3xl font-bold">{UI.island.posts}</h1>
+      <span class="text-sm text-fg-muted">{UI.island.order}</span>
+    </header>
+    <PostGrid posts={posts} />
+  </div>
 </Layout>

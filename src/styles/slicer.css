@@ -9,7 +9,7 @@
   width: min(100%, 400px);
   background: #2d2d31;
   color: #fafafa;
-  font: 15px/20px "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", var(--font-sans);
+  font: 14px/20px "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", var(--font-sans);
   text-align: left;
   overflow-wrap: anywhere;
   container-type: inline-size;
@@ -209,7 +209,7 @@
   .slicer-toolbar { padding-left: 10px; }
   .slicer-tabs { gap: 5cqw; }
   .slicer-group dl { margin-left: 6px; }
-  .slicer-row { font-size: 14px; }
+  .slicer-row { font-size: 13px; }
   .slicer-body { padding-right: 7px; }
 }
 @media print {

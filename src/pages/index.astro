@@ -8,10 +8,163 @@ import { PAGE_SIZE } from '../config/pagination';
 import { UI } from '../config/ui';
 
 const posts = await getUpdatedPosts();
+
+// The sun and its halo share the same point and tangent on the horizon.
+const fraction = 0.82;
+const x = 1440 * fraction;
+const dy = Math.sqrt(4082 ** 2 - (x - 720) ** 2);
+const y = 4084 - dy;
+const slope = (x - 720) / dy;
+const angle = Math.atan(slope) * 180 / Math.PI;
 ---
 
 <Layout variant="home" current="home">
   <h1 class="sr-only">{SITE_TITLE}</h1>
-  <PostGrid posts={posts.slice(0, PAGE_SIZE)} />
-  {posts.length > PAGE_SIZE && <FeedPager nextHref="/2/" moreLabel={UI.home.morePosts} />}
+  <orbital-horizon class="horizon" aria-hidden="true"
+    style={`--sun-x:${fraction * 100}%; --sun-y:${y / 68 * 100}%; --slope:${slope * 1440 / 68}`}>
+    <svg viewBox="0 0 1440 68" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="rim">
+          <stop stop-color="#748599" />
+          <stop offset=".61" stop-color="#a9c8e8" />
+          <stop offset={fraction} stop-color="#fff" />
+          <stop offset=".94" stop-color="#a9c8e8" />
+          <stop offset="1" stop-color="#748599" />
+        </linearGradient>
+        <!-- The atmosphere fades radially from the planetary rim. -->
+        <radialGradient id="air" gradientUnits="userSpaceOnUse" cx="720" cy="4084" r="4116">
+          <stop offset=".99174" stop-color="#9dcfff" stop-opacity=".61" />
+          <stop offset=".9927" stop-color="#639bda" stop-opacity=".28" />
+          <stop offset=".9944" stop-color="#477bb5" stop-opacity=".115" />
+          <stop offset="1" stop-color="#346ba9" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="dawn">
+          <stop stop-color="#fff" />
+          <stop offset=".09" stop-color="#e3efff" stop-opacity=".84" />
+          <stop offset=".32" stop-color="#91c2ff" stop-opacity=".42" />
+          <stop offset="1" stop-color="#649be0" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="sunlight">
+          <stop stop-color="#92bdff" stop-opacity=".32" />
+          <stop offset=".46" stop-color="#588ce0" stop-opacity=".17" />
+          <stop offset="1" stop-color="#416db0" stop-opacity="0" />
+        </radialGradient>
+        <clipPath id="sky">
+          <path d="M0 66 A4082 4082 0 0 1 1440 66 V-400 H0Z" />
+        </clipPath>
+      </defs>
+      <g clip-path="url(#sky)">
+        <ellipse cx={x} cy={y} rx="940" ry="380" fill="url(#sunlight)" />
+        <rect y="-36" width="1440" height="104" fill="url(#air)" />
+        <g transform={`translate(${x} ${y}) rotate(${angle})`} fill="url(#dawn)">
+          <ellipse rx="340" ry="66" opacity=".52" />
+          <ellipse rx="200" ry="13" />
+          <ellipse rx="82" ry="5" />
+        </g>
+      </g>
+      <path d="M0 66 A4082 4082 0 0 1 1440 66" fill="none" stroke="url(#rim)" vector-effect="non-scaling-stroke" />
+    </svg>
+    <span class="sun"></span>
+  </orbital-horizon>
+  <div class="post-feed">
+    <PostGrid posts={posts.slice(0, PAGE_SIZE)} />
+    {posts.length > PAGE_SIZE && <FeedPager nextHref="/2/" moreLabel={UI.home.morePosts} />}
+  </div>
 </Layout>
+
+<style>
+  .horizon {
+    display: block;
+    width: 100%;
+    --arc-height: clamp(32px, 4.72vw, 100px);
+    height: var(--arc-height);
+    overflow-x: clip;
+    margin-block: clamp(25px, 4vw, 64px) clamp(30px, 3vw, 52px);
+    position: relative;
+  }
+
+  .horizon svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .sun {
+    position: absolute;
+    bottom: calc(100% - var(--sun-y));
+    left: var(--sun-x);
+    transform-origin: bottom center;
+    transform: translateX(-50%) rotate(atan2(calc(var(--arc-height) * var(--slope)), 100cqi));
+    width: clamp(6px, 0.75vw, 12px);
+    aspect-ratio: 2;
+    clip-path: inset(-65px -65px 0);
+  }
+
+  .sun::after {
+    content: '';
+    display: block;
+    height: 100%;
+    border-radius: 100% 100% 0 0 / 200% 200% 0 0;
+    background: white;
+    box-shadow: 0 0 6px 3px #fff, 0 0 18px 7px #bddcffda, 0 0 28px 10px #8abaff55;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Independent translate keeps an interrupted sunrise at its current height. */
+    :global(html.is-leaving) .sun::after {
+      translate: 0 125%;
+      transition: translate calc(var(--sunset) * .55) ease-in-out;
+    }
+
+    :global(html.is-leaving) .sun {
+      opacity: 0;
+      transition: opacity calc(var(--sunset) * .31) ease-in calc(var(--sunset) * .24);
+    }
+
+    :global(html.is-leaving) .horizon svg > g {
+      opacity: 0;
+      transition: opacity calc(var(--sunset) * .79) ease-in-out;
+    }
+
+    .rising {
+      --rise-duration: 3.6s;
+    }
+
+    .returning {
+      --rise-duration: 520ms;
+    }
+
+    .rising .sun::after {
+      animation: sunrise var(--rise-duration) cubic-bezier(.35, 0, .28, 1);
+    }
+
+    .rising ellipse {
+      animation: dawn var(--rise-duration) ease-in-out;
+    }
+
+    .rising rect {
+      animation: atmosphere var(--rise-duration) ease-in-out;
+    }
+
+    /* Wait for Swup to reveal the new page before running the sunrise. */
+    :global(html.is-rendering.is-animating) .rising :is(ellipse, rect),
+    :global(html.is-rendering.is-animating) .rising .sun::after {
+      animation-play-state: paused;
+    }
+  }
+
+  /* Keep the clipping edge fixed as the sun rises. */
+  @keyframes sunrise {
+    0%, 18% { transform: translateY(120%); opacity: 0; }
+    50% { opacity: .85; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+
+  @keyframes dawn {
+    from { opacity: 0; }
+  }
+
+  @keyframes atmosphere {
+    from { opacity: .38; }
+  }
+</style>
