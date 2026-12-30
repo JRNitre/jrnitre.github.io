@@ -195,7 +195,7 @@ category: 'Writing'
 | `aiAssisted` | No | Set to `true` or `false` to disclose AI assistance. Omit if unspecified. |
 | `heroImage` | No | Path under `public/` |
 | `category` | Yes | One ID from `CATEGORIES` |
-| `tags` | Yes | One to three distinct IDs from `TAGS` |
+| `tags` | No | Zero or more distinct IDs from `TAGS` |
 | `isDraft` | No | `true` shows the post in `pnpm dev` only |
 
 - **Chapters**: `##` headings are numbered chapters; `###` headings are listed under them.

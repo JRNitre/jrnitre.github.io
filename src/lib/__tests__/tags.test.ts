@@ -43,8 +43,8 @@ describe('post taxonomy', () => {
     expect(offenders).toEqual([]);
   });
 
-  it('every post has 1 to 3 distinct tags', () => {
-    const offenders = posts.filter((p) => p.tags.length < 1 || p.tags.length > 3 || new Set(p.tags).size !== p.tags.length)
+  it('optional tags are distinct', () => {
+    const offenders = posts.filter((p) => new Set(p.tags).size !== p.tags.length)
       .map((p) => `${p.file}: ${p.tags.join(', ')}`);
     expect(offenders).toEqual([]);
   });

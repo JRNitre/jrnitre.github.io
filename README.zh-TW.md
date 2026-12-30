@@ -207,7 +207,7 @@ category: 'Writing'
 | `updatedDate` | 否 | 與 `pubDate` 不同時顯示於日期旁 |
 | `heroImage` | 否 | `public/` 下的路徑 |
 | `category` | 是 | `CATEGORIES` 中的一個分類 ID |
-| `tags` | 是 | `TAGS` 中的 1～3 個不重複的標籤 ID |
+| `tags` | 否 | 可省略或使用空陣列。填寫時使用 `TAGS` 中不重複的標籤 ID |
 | `isDraft` | 否 | 設為 `true` 時僅在 `pnpm dev` 顯示 |
 
 - **章節**：`##` 為編號章節，`###` 列於所屬章節下。

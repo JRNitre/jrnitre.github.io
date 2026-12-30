@@ -155,7 +155,6 @@ function runCli(argv) {
       if (!ids.includes(id)) ids.push(id);
     }
     if (ids.length < minimum) return { error: `至少要选 ${minimum} 个标签。` };
-    if (ids.length > 3) return { error: '一篇文章最多 3 个标签。' };
     return { ids };
   }
 
@@ -261,9 +260,9 @@ function runCli(argv) {
     });
     if (category === undefined) return console.error('已取消。');
 
-    console.log('标签（1–3 个）：');
+    console.log('标签（可直接回车跳过）：');
     listChoices(tags);
-    const rawTags = await ask('标签序号或 ID，逗号分隔：', { validate: (value) => readTags(value, 1).error ?? '' });
+    const rawTags = await ask('标签序号或 ID，逗号分隔：', { validate: (value) => readTags(value, 0).error ?? '' });
     if (rawTags === undefined) return console.error('已取消。');
 
     write({
@@ -274,7 +273,7 @@ function runCli(argv) {
         description,
         date: now.date,
         category: termOf(category, categories),
-        tags: readTags(rawTags, 1).ids,
+        tags: readTags(rawTags, 0).ids,
       }),
     });
   }

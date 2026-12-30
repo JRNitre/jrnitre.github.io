@@ -299,7 +299,7 @@ export default function Search({ posts }: SearchProps) {
                           <div className="search-option-meta">
                             {highlight(post.category, query)} · {post.date}
                             {post.tags.length > 0 && (
-                              <> · {highlight(post.tags.slice(0, 3).map((t) => `#${t}`).join(' '), query)}</>
+                              <> · {highlight(post.tags.map((t) => `#${t}`).join(' '), query)}</>
                             )}
                           </div>
                           <div className="search-option-desc">

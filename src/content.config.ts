@@ -23,7 +23,7 @@ const blog = defineCollection({
     updatedDate: z.coerce.date().optional(),
     revisions: revisionsSchema,
     heroImage: z.string().optional(),
-    tags: tagIds.min(1).max(3).refine(unique, '文章中不能重复使用同一个标签 ID'),
+    tags: tagIds.refine(unique, '文章中不能重复使用同一个标签 ID').default([]),
     isDraft: z.boolean().default(false),
     category: categoryId,
   }).superRefine(checkRevisions),

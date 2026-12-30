@@ -1,0 +1,9 @@
+{
+  "id": "mashiro-blog",
+  "name": "MAShiro Blog",
+  "version": "0.5.1",
+  "minAppVersion": "1.6.0",
+  "description": "管理博客文章和修订，使用 Astro 预览并与 GitHub 同步。",
+  "author": "MAShiro",
+  "isDesktopOnly": true
+}
