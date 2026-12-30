@@ -30,6 +30,11 @@ html.dark {
   --nav-hover: rgb(255 255 255 / 9%);
   --mono: 'JetBrains Mono Variable', Consolas, monospace;
   --ease: cubic-bezier(0.22, 0.72, 0.22, 1);
+  --color-activity-0: var(--float);
+  --color-activity-1: #353535;
+  --color-activity-2: #606060;
+  --color-activity-3: var(--brand);
+  --color-activity-4: var(--ink);
   --color-bg-default: var(--paper);
   --color-bg-muted: var(--float);
   --color-bg-subtle: var(--code);
@@ -113,11 +118,66 @@ html.dark {
   border-radius: 12px;
   margin: 0;
 }
+#results a {
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+#results a:has(.match-kind) {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: baseline;
+}
+#results .match-kind {
+  grid-column: 1;
+  grid-row: 1;
+  padding: 1px 6px;
+  border: 1px solid var(--nav-edge);
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+#results a:has(.match-kind):not(.archive-match) > :not(.match-kind) {
+  grid-column: 2;
+}
+#results .archive-match > small:last-child {
+  grid-column: 3;
+  white-space: nowrap;
+}
+#results strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--head);
+}
+#results span { color: var(--ink); font-weight: 400; }
+#results mark {
+  background: color-mix(in srgb, var(--link) 13%, transparent);
+  color: var(--gold);
+  border-radius: 2px;
+}
 #results a:hover,
 #results a:focus-visible {
   background: var(--nav-hover);
   color: var(--head);
 }
-#results small {
+#results small, #results p {
+  font-size: var(--text-xs);
   color: var(--sub);
+}
+
+/* The original glyph reserves its width even while the symbol is visible. */
+@media (prefers-reduced-motion: no-preference) {
+  .shell .decoding {
+    position: relative;
+    color: transparent;
+  }
+  .shell .decoding::after {
+    content: attr(data-symbol);
+    position: absolute;
+    inset: 0;
+    text-align: center;
+    font-family: var(--mono);
+    color: var(--link);
+    opacity: .8;
+  }
 }

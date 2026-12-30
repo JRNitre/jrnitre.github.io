@@ -60,18 +60,21 @@ const posts = (await getUpdatedPosts()).map(
       data-search
       title="Ctrl / ⌘ K"
       aria-label={UI.island.search}
-      aria-controls="results"
+      aria-controls="search-panel"
       aria-expanded="false"><Icon name="search" size={19} /></button
     >
     <input
       id="query"
+      aria-controls="results"
       aria-label={UI.island.search}
       placeholder={UI.island.placeholder}
       autocomplete="off"
     />
     <button data-act="clear" aria-label={UI.island.close}><Icon name="close" size={19} /></button>
   </div>
-  <div id="results" aria-live="polite"></div>
+  <div id="search-panel">
+    <div id="results" aria-live="polite"></div>
+  </div>
   <div id="mobile-links" hidden>
     <div class="destinations">{links.map((link) => <a href={link.href}>{link.label}</a>)}</div>
     {articleTitle && (
@@ -99,24 +102,24 @@ const posts = (await getUpdatedPosts()).map(
   }
   nav,
   .finder,
-  #results,
+  #search-panel,
   #mobile-links {
     border-radius: 12px;
     background: var(--float);
     box-shadow: inset 0 0 0 1px var(--nav-edge);
   }
   @supports (backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px)) {
-    nav, .finder, #results, #mobile-links {
+    nav, .finder, #search-panel, #mobile-links {
       background: var(--nav-glass);
       -webkit-backdrop-filter: blur(12px) saturate(115%);
       backdrop-filter: blur(12px) saturate(115%);
     }
-    #results, #mobile-links, .searching .finder {
+    #search-panel, #mobile-links, .searching .finder {
       background: var(--color-surface-glass);
     }
   }
   @media (prefers-reduced-transparency: reduce) {
-    #top :is(nav, .finder, #results, #mobile-links) {
+    #top :is(nav, .finder, #search-panel, #mobile-links) {
       background: var(--float);
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
@@ -194,7 +197,11 @@ const posts = (await getUpdatedPosts()).map(
     display: none;
   }
   #top.reading:not(.searching) {
-    width: min(340px, 100vw - 24px);
+    /* Two buttons, the outer gap, then title padding, chevron gap, icon and margin. */
+    --controls: calc(2 * var(--size) + var(--gap) + 20px + 8px + 15px + 4px);
+    --fitted: min(340px, 100vw - 24px, var(--controls) + var(--title-width));
+    width: var(--fitted, var(--previous-width, max-content));
+    max-width: min(340px, 100vw - 24px);
   }
   .reading nav .hamb {
     display: flex;
@@ -290,16 +297,20 @@ const posts = (await getUpdatedPosts()).map(
     opacity: 1;
     transition-delay: 0.1s;
   }
-  #results {
+  #search-panel {
+    display: none;
     position: absolute;
     top: calc(100% + 10px);
-    width: 100%;
-    padding: 8px;
-    max-height: 55svh;
-    overflow: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(460px, 100vw - 24px);
+    padding: var(--space-2);
   }
-  #results:empty {
-    display: none;
+  .searching #search-panel { display: block; }
+  #results {
+    max-height: min(55svh, 100dvh - 150px);
+    overflow: auto;
+    overscroll-behavior: contain;
   }
   #pct {
     margin-left: auto;
@@ -309,6 +320,11 @@ const posts = (await getUpdatedPosts()).map(
   .reading .destinations {
     display: flex;
     text-align: center;
+  }
+  .reading #mobile-links {
+    min-width: min(264px, 100vw - 24px);
+    left: 50%;
+    transform: translateX(-50%);
   }
   .reading .destinations a {
     flex: 1;
@@ -366,6 +382,20 @@ const posts = (await getUpdatedPosts()).map(
   @media (min-width: 768px) {
     #top:not(.reading) #mobile-links {
       display: none;
+    }
+  }
+  /* Let the existing spring take over from the outgoing header's geometry. */
+  @media (prefers-reduced-motion: no-preference) {
+    @starting-style {
+      #top[data-morph]:not(.searching) {
+        width: var(--previous-width);
+      }
+      #top[data-morph] .finder {
+        width: var(--previous-finder);
+      }
+      #top[data-morph] nav :is(.mainlinks, .hamb) {
+        opacity: 0;
+      }
     }
   }
   @media (prefers-reduced-motion: reduce) {

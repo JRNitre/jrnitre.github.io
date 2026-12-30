@@ -28,7 +28,7 @@ const faces = [
 </button>
 <style>
   .crane {
-    width: clamp(86px, 15vw, 142px);
+    width: var(--crane-size, clamp(86px, 15vw, 142px));
     flex: none;
     fill: var(--crane);
   }

@@ -1,12 +1,12 @@
 ---
+import { FiFolder } from 'react-icons/fi';
 import { UI } from '../../config/ui';
 import { getTagCounts, getCategoryCounts } from '../../lib/posts';
 const [tags, categories] = await Promise.all([getTagCounts(), getCategoryCounts()]);
 const initial = (name: string) =>
   /^[a-z]/i.test(name) ? name[0].toUpperCase() : /^\d/.test(name) ? '0–9' : UI.island.han;
 const letters = [...new Set(tags.map((tag) => initial(tag.name)))].sort();
-const groups = [
-  { title: UI.island.categories, items: categories },
+const tagGroups = [
   { title: UI.island.popular, items: tags.filter((tag) => tag.count >= 2) },
   ...letters.map((title) => ({
     title,
@@ -15,43 +15,66 @@ const groups = [
       .sort((a, b) => a.name.localeCompare(b.name, 'zh-CN')),
   })),
 ].filter((group) => group.items.length);
+const sections = [
+  { kind: 'categories', title: UI.island.categories, groups: categories.length ? [{ title: '', items: categories }] : [] },
+  { kind: 'tags', title: UI.tags.title, groups: tagGroups },
+];
 ---
 
-<div data-tag-browser>
-  <input
-    type="search"
-    placeholder={UI.island.filter}
-    aria-label={UI.island.filter}
-    data-tag-filter
-    class="my-7 rounded-full bg-bg-muted px-5 py-3 w-full"
-  />
+<div class="mt-7">
   {
-    groups.map((group) => (
-      <section data-tag-group>
-        <h2>{group.title}</h2>
-        <ul>
-          {group.items.map((item) => (
-            <li data-tag-name={(item.name + ' ' + item.id).toLowerCase()}>
-              <a href={item.href}>
-                {item.name}
-                <small>{item.count}</small>
-              </a>
-            </li>
-          ))}
-        </ul>
+    sections.filter(({ groups }) => groups.length).map(({ kind, title, groups }) => (
+      <section class={kind}>
+        <h2>{title}</h2>
+        {groups.map((group) => (
+          <div class="group-row">
+            {group.title && <h3>{group.title}</h3>}
+            <ul>
+              {group.items.map((item) => (
+                <li>
+                  <a href={item.href}>
+                    <span class="marker" aria-hidden="true">
+                      {kind === 'tags' ? '#' : <FiFolder size={16} />}
+                    </span>
+                    <span>{item.name}</span>
+                    <small>{item.count}</small>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </section>
     ))
   }
-  <p class="hidden" data-tag-empty>{UI.island.empty}</p>
 </div>
 <style>
-  section:not([hidden]) {
-    display: grid;
-    grid-template-columns: 18% 1fr;
-    margin: 26px 0 40px;
+  section {
+    margin-bottom: var(--space-10);
   }
   h2 {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    font-size: var(--text-ui);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    margin-bottom: var(--space-5);
+  }
+  h2::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+  .tags .group-row {
+    display: grid;
+    grid-template-columns: 18% 1fr;
+    margin-bottom: var(--space-7);
+  }
+  h3 {
     color: var(--sub);
+    font-family: var(--mono);
   }
   ul {
     display: grid;
@@ -60,27 +83,43 @@ const groups = [
   }
   a {
     display: flex;
-    justify-content: space-between;
-    gap: 8px;
+    align-items: baseline;
+    gap: var(--space-2);
     overflow-wrap: anywhere;
   }
-  a:hover {
+  .marker {
+    display: grid;
+    align-self: center;
+    color: var(--sub);
+    font-family: var(--mono);
+  }
+  .tags a {
+    gap: var(--space-1);
+    color: var(--ink);
+  }
+  a:is(:hover, :focus-visible),
+  a:is(:hover, :focus-visible) .marker {
     color: var(--gold);
   }
   small {
     color: var(--sub);
     font-family: var(--mono);
+    margin-left: auto;
+    padding-left: var(--space-1);
   }
   @media (max-width: 767.98px) {
-    section:not([hidden]) {
+    .tags .group-row {
       display: block;
     }
-    h2 {
+    h3 {
       margin-bottom: 14px;
     }
     ul {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px 22px;
+    }
+    .categories ul {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
     }
   }
 </style>

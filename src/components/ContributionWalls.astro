@@ -1,13 +1,31 @@
 ---
 import { SiGitea } from 'react-icons/si';
 import Icon from './ui/Icon.astro';
-import SectionLabel from './ui/SectionLabel.astro';
 import { UI } from '../config/ui';
-import { activityLevel, calendarLayout } from '../lib/contributions';
+import { activityLevel, calendarDays, calendarLayout } from '../lib/contributions';
 import { getContributionYear } from '../lib/contributions.server';
 
 const labels = UI.about;
-const { days, platforms } = await getContributionYear();
+interface Props { sample?: boolean }
+
+// Stable per date and platform. Never read or update live snapshots in preview mode.
+function sampleYear(now: Date) {
+  const days = calendarDays(now);
+  const platforms = ['GitHub', 'Gitea'].map((name, index) => {
+    const counts = Object.fromEntries(days.map(date => {
+      const day = Date.parse(date) / 86_400_000;
+      const phase = day + index * 173;
+      const noise = Math.sin(phase * 12.9898) * 43758.5453;
+      const intensity = 0.66 + 0.24 * Math.sin(phase / 17) + 0.1 * Math.cos(phase / 5);
+      const value = Math.pow(noise - Math.floor(noise), 2) * intensity * (index ? 22 : 26);
+      return [date, Math.max(0, Math.floor(value - 1))];
+    }));
+    return { name, snapshot: { updated: now.toISOString(), counts } };
+  });
+  return { days, platforms };
+}
+
+const { days, platforms } = Astro.props.sample ? sampleYear(new Date()) : await getContributionYear();
 const { offset, weeks, months } = calendarLayout(days);
 const walls = platforms.map(({ name, snapshot }) => {
   const values = days.map(date => snapshot?.counts[date]);
@@ -17,10 +35,7 @@ const walls = platforms.map(({ name, snapshot }) => {
 });
 ---
 
-<contribution-walls class="mt-8 block border-t border-line-muted pt-6">
-  <SectionLabel as="h2" text={labels.activity}>
-    <span slot="after" class="text-xs text-fg-muted">{labels.period}</span>
-  </SectionLabel>
+<contribution-walls>
   <div class="viewport" style={`--weeks:${weeks}`}>
     {walls.map(({ name, values, total, last, updated }) => (
       <section aria-label={name}>
@@ -137,29 +152,32 @@ const walls = platforms.map(({ name, snapshot }) => {
 
 <style>
   contribution-walls {
+    display: block;
     position: relative;
     font-variant-numeric: tabular-nums;
     color: var(--color-fg-muted);
     font-size: var(--text-xs);
   }
-  .viewport { overflow-x: auto; scrollbar-width: thin; }
+  .viewport { container-type: inline-size; overflow-x: auto; scrollbar-width: thin; }
+  /* The heading needs a full calendar's width to travel while scrolling. */
+  section { min-width: 39rem; }
   section + section { margin-top: var(--space-5); }
   .summary, h3, .legend { display: flex; align-items: center; }
   .summary {
     position: sticky;
+    width: 100cqi;
     left: 0;
     justify-content: space-between;
     gap: var(--space-2);
-    margin: var(--space-1) 0 var(--space-2);
+    margin: 0 0 var(--space-2);
     text-align: right;
   }
-  h3 { margin: 0; gap: var(--space-2); font-size: var(--text-sm); font-weight: 600; color: var(--color-fg-default); }
+  h3 { margin: 0; gap: var(--space-2); font-size: 0.875rem; font-weight: 550; color: var(--color-fg-body); }
   small { font-size: inherit; margin-right: var(--space-2); display: inline-block; }
   .calendar {
     --gap: 3px;
     display: grid;
     grid-template-columns: 1.5rem 1fr;
-    min-width: 39rem;
     padding: 0 2px 2px;
     row-gap: var(--space-1);
   }

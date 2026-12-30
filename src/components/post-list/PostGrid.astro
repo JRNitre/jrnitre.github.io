@@ -100,20 +100,4 @@ const groups = Map.groupBy(rows, (row) => row.year);
       font-size: 15px;
     }
   }
-  /* The original glyph reserves its width even while the symbol is visible. */
-  @media (prefers-reduced-motion: no-preference) {
-    .title :global(.decoding) {
-      position: relative;
-      color: transparent;
-    }
-    .title :global(.decoding)::after {
-      content: attr(data-symbol);
-      position: absolute;
-      inset: 0;
-      text-align: center;
-      font-family: var(--mono);
-      color: var(--link);
-      opacity: .8;
-    }
-  }
 </style>

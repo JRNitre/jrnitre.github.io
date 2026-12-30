@@ -12,7 +12,7 @@ async function buildFiles(entries: Awaited<ReturnType<typeof getPublishedEntries
       const title = entry.data.title.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
       const result = await index.addHTMLFile({
         url: `/post/${entry.id}/`,
-        content: `<html lang="${LOCALE.lang}"><body><h1>${title}</h1>${entry.rendered?.html ?? ''}</body></html>`,
+        content: `<html lang="${LOCALE.lang}"><head><title>${title}</title></head><body><div data-pagefind-body>${entry.rendered?.html ?? ''}</div></body></html>`,
       });
       if (result.errors.length) throw new Error(result.errors.join('\n'));
     }

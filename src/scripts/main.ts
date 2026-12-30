@@ -3,15 +3,18 @@
  */
 import { initReadingTheme } from './reading-theme';
 import { initPostDecode } from './post-decode';
-import { initIsland } from './island';
+import { initIsland, prepareIslandTransition } from './island';
 import { initPhotoSwipe } from './photoswipe';
 import { initImageCompare } from './image-compare';
 import { initSlicers } from './slicer';
 import { initToc } from './toc';
-import { initTagFilter } from './tag-filter';
 
 type SwupLike = {
   hooks: {
+    before(hook: 'content:replace', handler: (visit: {
+      to: { document?: Document };
+      trigger: { event?: Event };
+    }) => void): void;
     before(hook: 'history:popstate', handler: (
       visit: { animation: { animate: boolean } },
       args: { event: PopStateEvent & { hasUAVisualTransition?: boolean } }
@@ -29,7 +32,6 @@ function initPage(): void {
   initSlicers();
   initIsland();
   initToc();
-  initTagFilter();
 }
 
 initPage();
@@ -45,6 +47,10 @@ const bindSwup = () => {
         !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       visit.animation.animate = true;
     }
+  });
+  hooks.before('content:replace', ({ to, trigger }) => {
+    if (trigger.event instanceof PopStateEvent && trigger.event.hasUAVisualTransition) return;
+    prepareIslandTransition(to.document);
   });
   hooks.on('page:view', initPage);
 };

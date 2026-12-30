@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { matchPosts, searchTerm, urlOf, type SearchPost } from '../search';
+import { excerptText, matchPosts, searchTerm, urlOf, type SearchPost } from '../search';
 
 const post: SearchPost = {
   slug: '笔记/demo', title: '示例', description: '代码片段',
@@ -47,5 +47,29 @@ describe('article search', () => {
     }
     expect(matchPosts([post], 'slugify_extra', [page])).toEqual([]);
     expect(matchPosts([post], '示例之外', [page])).toEqual([]);
+  });
+});
+
+describe('scoped search', () => {
+  it('separates article titles, body, tags and categories', () => {
+    const entry = { ...post, title: 'Slugify', tagIds: ['TS'], categoryId: 'Dev' };
+    expect(matchPosts([entry], 'slugify', [page], 'title')).toEqual([entry]);
+    expect(matchPosts([entry], 'slugify', [page], 'body')[0].section).toBe('代码');
+    expect(matchPosts([entry], 'slugify', [], 'body')).toEqual([]);
+    expect(matchPosts([entry], 'ts', [], 'tag')).toEqual([entry]);
+    expect(matchPosts([entry], 'dev', [], 'category')).toEqual([entry]);
+    expect(matchPosts([entry], '开发', [page], 'tag')).toEqual([]);
+    expect(matchPosts([entry], 'script', [page], 'title')).toEqual([]);
+    expect(urlOf(matchPosts([entry], 'slugify', [page])[0])).toBe('/post/笔记/demo/');
+  });
+
+  it('verifies punctuation and prefers an exact passage over loose token matches', () => {
+    expect(matchPosts([post], 'C++', [{ ...page, content: 'changes' }])).toEqual([]);
+    const hit = matchPosts([post], 'C++', [{
+      ...page, content: 'changes C++',
+      sub_results: [page.sub_results[0], { title: 'Example', url: page.url + '#example', excerpt: '<mark>C</mark>++' }],
+    }])[0];
+    expect(hit.hash).toBe('#example');
+    expect(excerptText('&lt;div&gt;<mark>测试</mark>')).toBe('<div>测试');
   });
 });

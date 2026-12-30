@@ -1,6 +1,4 @@
-/* Page transition with Swup. The header and left rail stay put (their content
-   swaps in place unless the rail changes type, see rail-enter.ts); the center
-   column and right rail fade, and the center rises
+/* Page transition with Swup. The center column and right rail fade, and the center rises
    slightly while entering. Leaving is quick, entering is slower.
    Right rail children are targeted because the rail itself can be
    `display: contents`, which ignores opacity. */
@@ -27,6 +25,11 @@ html.is-rendering.is-animating .transition-swup-fade {
 
 /* Swup waits for the home fade while the sun sets inside the same transition. */
 @media (prefers-reduced-motion: no-preference) {
+    html.is-leaving.to-article #top nav :is(.mainlinks, .hamb),
+    html.is-leaving #top.reading nav .hamb {
+        opacity: 0;
+        transition-duration: 80ms;
+    }
     html.is-leaving [data-view="home"] {
         --sunset: 380ms;
     }
