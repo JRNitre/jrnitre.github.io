@@ -5,12 +5,14 @@ pubDate: '2026-12-30'
 category: 'FlightSimulation'
 tags: ['Airbus', 'FlyByWire', 'SOP']
 aiAssisted: true
-isDraft: true
+isDraft: false
 ---
 
 FlyByWire Airbus A320neo 模拟飞行标准操作流程（SOP）。
 
-> **仅供模拟飞行使用。** 本文为个人模拟飞行笔记草稿，并非适用于真实航空器的操作手册。部分步骤及术语尚待核对，飞行阶段尚未补充完整。
+作者实测环境：Microsoft Flight Simulator 2020（MSFS 2020）与 FlyByWire A32NX Stable，具体版本号未注明。
+
+> **仅供模拟飞行使用。** 本文为个人模拟飞行笔记，并非适用于真实航空器的操作手册。部分步骤及术语尚待核对，飞行阶段尚未补充完整。
 
 ## 开车
 
@@ -64,7 +66,7 @@ FlyByWire Airbus A320neo 模拟飞行标准操作流程（SOP）。
    2. **设置着陆跑道和进场程序**：点击目的机场 ICAO → `ARRIVAL` 设置着陆跑道和进场程序。
 5. **设置零燃油重量及零燃油重心**：MCDU 按钮 `INIT` 进入 `INIT` 页面，切换至 `INIT FUEL PRED`，将小平板上得到的 `ZFW`（零燃油重量）、`ZFWCG`（零燃油重心）填写进去。
 6. **设置轮挡燃油**：接 `.5` 位置，将飞机内总燃油重量填写至右二。
-7. **填写起飞参数**：通过小平板计算起飞速度 `V1`、`VR`、`V2`；起飞构型 `FLAPS/THS`；零活起飞推力温度 `FLEX TO TEMP`，填写至 MCDU 按钮 `PREF` 进入的 `PREF` 页面。
+7. **填写起飞参数**：通过小平板计算起飞速度 `V1`、`VR`、`V2`；起飞构型 `FLAPS/THS`；灵活起飞推力温度 `FLEX TO TEMP`，填写至 MCDU 按钮 `PERF` 进入的 `PERF` 页面。
 
 ### 导航系统设置
 
@@ -97,3 +99,7 @@ FlyByWire Airbus A320neo 模拟飞行标准操作流程（SOP）。
 7. **关闭 APU**。
 8. **关闭两个电瓶供电**。
 9. **断开外部电源**。
+
+## 参考链接
+
+- [FlyByWire Simulations 官方网站](https://flybywiresim.com/)
