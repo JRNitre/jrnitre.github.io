@@ -62,6 +62,7 @@ export const CATEGORIES = indexTerms([
   { id: 'Writing', name: '写作' },
   { id: 'Customization', name: '主题定制' },
   { id: 'Graphics', name: '计算机图形学' },
+  { id: 'FlightSimulation', name: '模拟飞行' },
   { id: 'NotCate', name: '未分类' },
 ]);
 
@@ -86,6 +87,9 @@ export const TAGS = indexTerms([
   { id: 'Workbench', name: '工作台' },
   { id: 'Cpp', name: 'C++' },
   { id: 'Vulkan', name: 'Vulkan' },
+  { id: 'Airbus', name: 'Airbus' },
+  { id: 'FlyByWire', name: 'FlyByWire' },
+  { id: 'SOP', name: 'SOP' },
 ]);
 
 /** Tag IDs treated as article series, in priority order. */
