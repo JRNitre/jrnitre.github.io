@@ -65,6 +65,17 @@ const period = (text: typeof labels | typeof EN.about) =>
         ))}
       </section>
     ))}
+    <section class="thanks">
+      <h2 data-en={EN.about.thanks}>{labels.thanks}</h2>
+      <p data-language-variant lang={LOCALE.lang}>
+        在设计这个博客的外观时，我大量参考了 <a href="https://blog.maximeheckel.com/">Maxime Heckel 的博客</a>和
+        <a href="https://www.4rknova.com/">4rknova</a>。由衷感谢两位作者，你们的设计给了我很多灵感。
+      </p>
+      <p data-language-variant lang="en" hidden>
+        When designing the look of this blog, I drew heavily on <a href="https://blog.maximeheckel.com/">Maxime Heckel’s blog</a>
+        and <a href="https://www.4rknova.com/">4rknova</a>. My heartfelt thanks to both authors for the inspiration.
+      </p>
+    </section>
   </article>
 </Layout>
 
@@ -139,6 +150,8 @@ const period = (text: typeof labels | typeof EN.about) =>
   }
   address a:is(:hover, :focus-visible) { color: var(--color-fg-default); }
   section { margin-top: var(--space-8); }
+  .thanks p { margin: 0; line-height: 1.8; }
+  .thanks a { text-decoration: underline; text-underline-offset: 0.2em; }
   h2 {
     display: flex;
     flex-wrap: wrap;

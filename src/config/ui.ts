@@ -188,6 +188,7 @@ export const UI = {
     title: '关于',
     skills: '技术能力',
     interests: '兴趣爱好',
+    thanks: '致谢',
     sample: '示例数据',
     motto: '实事求是，力戒空谈',
     activity: '开发活动',
@@ -386,6 +387,7 @@ export const EN = {
   about: {
     skills: 'Technical Skills',
     interests: 'Interests',
+    thanks: 'Acknowledgments',
     activity: 'Development Activity',
     sample: 'Sample data',
     period: 'Past year · UTC',
