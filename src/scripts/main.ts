@@ -8,6 +8,7 @@ import { initPhotoSwipe } from './photoswipe';
 import { initImageCompare } from './image-compare';
 import { initSlicers } from './slicer';
 import { initToc } from './toc';
+import { initArchive } from './archive';
 
 type SwupLike = {
   hooks: {
@@ -32,6 +33,7 @@ function initPage(): void {
   initSlicers();
   initIsland();
   initToc();
+  initArchive();
 }
 
 initPage();

@@ -1,3 +1,6 @@
+import { UI } from '../config/ui';
+import { daysSincePost } from '../lib/days-since-post';
+
 /**
  * Archive page behaviour (components/post-list/ArchiveTimeline.astro):
  * - posts above the reading line marked as passed (accent dot and spine), current year in the rail
@@ -18,6 +21,14 @@ export function initArchive(): void {
 
   const tree = document.querySelector<HTMLElement>('[data-archive]');
   if (!tree) return;
+
+  const elapsed = document.querySelector<HTMLElement>('[data-last-post]');
+  const latest = elapsed?.dataset.lastPost;
+  const refreshDays = () => {
+    if (elapsed && latest) elapsed.textContent = UI.archive.elapsedDays(daysSincePost(latest));
+  };
+  refreshDays();
+  const timer = window.setInterval(refreshDays, 60_000);
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const canHover = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1024px)');
@@ -381,6 +392,7 @@ export function initArchive(): void {
   tree.addEventListener('mouseout', onOut);
 
   cleanup = () => {
+    window.clearInterval(timer);
     window.removeEventListener('scroll', onScroll);
     window.removeEventListener('scroll', hidePeek);
     window.removeEventListener('resize', schedule);

@@ -1,6 +1,5 @@
 ---
 import ArticleInfo from '../components/post/ArticleInfo.astro';
-import ArticleMark from '../components/post/ArticleMark.astro';
 import { render, type CollectionEntry } from 'astro:content';
 import Layout from './Layout.astro';
 import { UI } from '../config/ui';
@@ -36,7 +35,6 @@ const [related, series] = await Promise.all([
     <PostHeader post={post} />
     <SeriesNav series={series} current={post} />
     <PostBody><slot /></PostBody>
-    <ArticleMark />
     <ArticleInfo post={post} />
     {related.length > 0 && <PostFooter related={related} />}
   </article>

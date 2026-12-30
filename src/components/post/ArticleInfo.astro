@@ -1,5 +1,7 @@
 ---
+import '../../styles/metadata.css';
 import { execFileSync } from 'node:child_process';
+import ArticleMark from './ArticleMark.astro';
 import { UI } from '../../config/ui';
 import { formatListDate, tagHref } from '../../lib/posts-core';
 import type { Post } from '../../lib/posts';
@@ -31,8 +33,11 @@ if (file) {
   }
 }
 ---
-<footer class="info mx-auto max-w-measure" data-pagefind-ignore>
-  <h2>{labels.title}</h2>
+<footer class="metadata-panel info mt-12 mx-auto max-w-measure" data-pagefind-ignore>
+  <div class="flex items-center gap-3 mb-5">
+    <h2>{labels.title}</h2>
+    <ArticleMark />
+  </div>
   <dl>
     <div>
       <dt>{labels.commit}</dt>
@@ -89,30 +94,15 @@ if (file) {
 </footer>
 
 <style>
-  @font-face {
-    font-family: 'Orbital Metadata';
-    src: url('/orbital-metadata.woff2') format('woff2');
-    font-display: swap;
-    unicode-range: U+002C, U+002E, U+0030-0039, U+0041-005A, U+0061-007A;
-  }
   .info {
     --columns: repeat(3, minmax(0, 1fr));
     padding: clamp(16px, 3vw, 30px);
-    background: color-mix(in srgb, var(--paper) 60%, var(--code));
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    color: var(--sub);
-    font-size: var(--text-sm);
-    line-height: 1.7;
-    overflow-wrap: anywhere;
   }
-  h2, h3, h4, dt {
+  h2, h3, h4 {
     color: var(--ink);
     font-weight: 600;
   }
-  h2 { font-size: var(--text-base); margin-bottom: 1.25rem; }
-  dt { font-family: 'Orbital Metadata', var(--font-sans); font-weight: 500; }
-  dd { font-family: 'Orbital Metadata', var(--mono); margin-top: 3px; }
+  h2 { font-size: var(--text-base); }
   dl {
     display: grid;
     grid-template-columns: var(--columns);
