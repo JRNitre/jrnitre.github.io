@@ -1,8 +1,12 @@
 ---
-import { EN, LOCALE, MENU_LANGUAGE_NAMES, MENU_TEXT, UI } from '../../config/ui';
+import { EN, LOCALE, MENU_TEXT, UI } from '../../config/ui';
 import type { NavKey } from './nav';
 import Icon from '../ui/Icon.astro';
 import { getUpdatedPosts } from '../../lib/posts';
+import { repository, stars } from '../../lib/repository.server';
+const count = await stars;
+const starLabel = count === null ? '' : ` · ★ ${count.toLocaleString('en-US')}`;
+const badge = count === null ? '–' : new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(count);
 interface Props {
   current?: NavKey;
   articleTitle?: string;
@@ -11,6 +15,7 @@ const { current, articleTitle } = Astro.props;
 const menuText = MENU_TEXT[LOCALE.lang];
 const links = [
   { key: 'posts', href: '/archive/', active: current === 'posts' },
+  { key: 'fragments', href: '/fragments/', active: current === 'fragments' },
   {
     key: 'index',
     href: '/archive/tag/',
@@ -18,7 +23,8 @@ const links = [
   },
   { key: 'about', href: '/about/', active: current === 'about' },
 ] as const;
-const currentMenuKey = links.find((link) => link.active)?.key ?? 'menu';
+const extraLinks = ['changelog'] as const;
+const currentMenuKey = extraLinks.find(key => key === current) ?? links.find((link) => link.active)?.key ?? 'menu';
 const posts = (await getUpdatedPosts()).map(
   ({ slug, title, description, category, tags, categoryId, tagIds, dateText }) => ({
     slug,
@@ -69,25 +75,36 @@ const posts = (await getUpdatedPosts()).map(
         <a href={link.href} data-menu-text={link.key} aria-current={link.active ? 'page' : undefined}>{menuText[link.key]}</a>
       ))}
     </div>
+    <div class="extra-links">
+      {extraLinks.map(key => (
+        <a href={`/${key}/`} data-menu-text={key} aria-current={current === key ? 'page' : undefined}>{menuText[key]}</a>
+      ))}
+    </div>
     {articleTitle && (
       <div class="actions">
-        <button data-share hidden aria-live="polite"><span data-menu-text="share">{menuText.share}</span><Icon name="share" /></button>
         <button data-copy-article aria-live="polite"><span data-menu-text="copyLink">{menuText.copyLink}</span><Icon name="link" /></button>
         <button data-top><span data-menu-text="backToTop">{menuText.backToTop}</span><span id="pct">0%</span><Icon name="arrow-up" /></button>
       </div>
     )}
-    <div class="languages">
-      <p id="language-label" data-menu-text="language">{menuText.language}</p>
-      <ul role="list" aria-labelledby="language-label">
-        {Object.entries(MENU_LANGUAGE_NAMES).map(([lang, name]) => (
-          <li>
-            <button type="button" data-menu-language={lang} lang={lang} aria-pressed={lang === LOCALE.lang ? 'true' : 'false'}>
-              {name}<span class="language-check" aria-hidden="true">✓</span>
-            </button>
-          </li>
-        ))}
-      </ul>
+    <div class="tools">
+      <button type="button" data-toggle-language aria-label={menuText.language} title={menuText.language}>
+        <span class="badged" aria-hidden="true">
+          <Icon name="globe" size={23} />
+          <span class="badge" data-en="en">zh</span>
+        </span>
+      </button>
+      <button type="button" data-share aria-label={menuText.share} title={menuText.share}>
+        <Icon name="share" size={20} />
+      </button>
+      <a href={`https://github.com/${repository}`} target="_blank" rel="noopener noreferrer"
+        data-repository={starLabel} aria-label={menuText.repository + starLabel} title={menuText.repository + starLabel}>
+        <span class="badged" aria-hidden="true">
+          <Icon name="github" size={21} />
+          <span class="badge">{badge}</span>
+        </span>
+      </a>
     </div>
+    <div class="tool-status" role="status" data-tool-status></div>
   </div>
   <div class="finder" role="search">
     <button
@@ -383,9 +400,14 @@ const posts = (await getUpdatedPosts()).map(
   }
   .reading .destinations a {
     flex: 1;
+    padding-inline: 4px;
+  }
+  .reading:lang(en) .destinations {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .actions,
-  .languages {
+  .tools {
     border-top: 1px solid var(--line);
     margin-top: 6px;
     padding-top: 6px;
@@ -410,29 +432,44 @@ const posts = (await getUpdatedPosts()).map(
     max-height: calc(100dvh - 90px);
     overflow: auto;
   }
+  .extra-links a,
   .destinations a {
     display: block;
     padding: 10px 16px;
   }
-  .languages p {
-    padding: 4px 16px;
-    color: var(--sub);
-    font-size: var(--text-ui-sm);
-  }
-  .languages button {
+  .tools {
     display: flex;
-    width: 100%;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2);
-    padding: 8px 16px;
+    justify-content: space-evenly;
   }
-  .language-check {
-    color: var(--head);
-    visibility: hidden;
+  .tool-status:not(:empty) {
+    text-align: center;
+    font-size: var(--text-xs);
+    padding-block: 4px;
   }
-  .languages button[aria-pressed='true'] .language-check {
-    visibility: visible;
+  .badged {
+    position: relative;
+    display: flex;
+    transform: translate(-3px, -2px);
+  }
+  .badge {
+    position: absolute;
+    left: 80%;
+    transform: translateX(-35%);
+    min-width: 14px;
+    text-align: center;
+    bottom: -4px;
+    padding: 0 2px;
+    border-radius: 3px;
+    background: var(--color-surface-card);
+    color: var(--nav-ink);
+    font: 700 11px/13px var(--mono);
+    text-transform: lowercase;
+  }
+  .tools :is(button, a) {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
   }
   @media (max-width: 767.98px) {
     #top {
@@ -457,7 +494,10 @@ const posts = (await getUpdatedPosts()).map(
   }
   @media (min-width: 768px) {
     #top:not(.reading, .searching) {
-      width: min(320px, 100vw - 24px);
+      width: min(376px, 100vw - 24px);
+    }
+    #top:lang(en):not(.reading, .searching) {
+      width: min(438px, 100vw - 24px);
     }
     #top:not(.reading) #header-menu {
       right: calc(var(--size) + var(--gap) + 6px);
@@ -465,11 +505,6 @@ const posts = (await getUpdatedPosts()).map(
     }
     #top:not(.reading) .destinations {
       display: none;
-    }
-    #top:not(.reading) .languages {
-      border: 0;
-      margin: 0;
-      padding: 0;
     }
   }
   /* Let the existing spring take over from the outgoing header's geometry. */

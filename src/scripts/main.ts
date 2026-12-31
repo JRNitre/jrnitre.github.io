@@ -8,6 +8,7 @@ import { initPhotoSwipe } from './photoswipe';
 import { initImageCompare } from './image-compare';
 import { initSlicers } from './slicer';
 import { initToc } from './toc';
+import { initFragmentHorizon } from './fragment-horizon';
 import { initArchive } from './archive';
 
 type SwupLike = {
@@ -34,6 +35,7 @@ function initPage(): void {
   initIsland();
   initToc();
   initArchive();
+  initFragmentHorizon();
 }
 
 initPage();

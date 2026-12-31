@@ -1,53 +1,68 @@
 ---
-import { FiFolder } from 'react-icons/fi';
 import { englishTopic, UI } from '../../config/ui';
 import { getTagCounts, getCategoryCounts } from '../../lib/posts';
 const [tags, categories] = await Promise.all([getTagCounts(), getCategoryCounts()]);
 const initial = (name: string) =>
   /^[a-z]/i.test(name) ? name[0].toUpperCase() : /^\d/.test(name) ? '0–9' : UI.island.han;
 const letters = [...new Set(tags.map((tag) => initial(tag.name)))].sort();
-const tagGroups = [
-  { title: UI.island.popular, items: tags.filter((tag) => tag.count >= 2) },
-  ...letters.map((title) => ({
-    title,
-    items: tags
-      .filter((tag) => initial(tag.name) === title)
-      .sort((a, b) => a.name.localeCompare(b.name, 'zh-CN')),
-  })),
-].filter((group) => group.items.length);
-const sections = [
-  { kind: 'categories', title: UI.island.categories, groups: categories.length ? [{ title: '', items: categories }] : [] },
-  { kind: 'tags', title: UI.tags.title, groups: tagGroups },
-];
+const tagGroups = letters.map((title) => ({
+  title,
+  id: `tags-${title === UI.island.han ? 'han' : title.toLowerCase()}`,
+  items: tags
+    .filter((tag) => initial(tag.name) === title)
+    .sort((a, b) => a.name.localeCompare(b.name, 'zh-CN')),
+}));
+const total = categories.reduce((sum, category) => sum + category.count, 0);
 ---
 
-<div class="mt-7">
-  {
-    sections.filter(({ groups }) => groups.length).map(({ kind, title, groups }) => (
-      <section class={kind}>
-        <h2 data-en={englishTopic(title)}>{title}</h2>
-        {groups.map((group) => (
-          <div class="group-row">
-            {group.title && <h3 data-en={englishTopic(group.title)}>{group.title}</h3>}
-            <ul>
-              {group.items.map((item) => (
-                <li>
-                  <a href={item.href}>
-                    <span class="marker" aria-hidden="true">
-                      {kind === 'tags' ? '#' : <FiFolder size={16} />}
-                    </span>
-                    <span data-en={englishTopic(item.name)}>{item.name}</span>
-                    <small>{item.count}</small>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </section>
-    ))
-  }
-</div>
+{categories.length > 0 && (
+  <section class="categories">
+    <h2>
+      <span data-en={englishTopic(UI.island.categories)}>{UI.island.categories}</span>
+      <small>{categories.length}</small>
+    </h2>
+    <ul>
+      {categories.map(({ name, href, count }) => (
+        <li>
+          <a href={href}>
+            <span data-en={englishTopic(name)}>{name}</span>
+            <span class="track" aria-hidden="true"><i style={{ width: `${100 * count / total}%` }}></i></span>
+            <small>{count}</small>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+{tags.length > 0 && (
+  <section class="tags">
+    <h2>
+      <span data-en={englishTopic(UI.tags.title)}>{UI.tags.title}</span>
+      <small>{tags.length}</small>
+    </h2>
+    <nav aria-label="按首字母定位标签" data-en-label="Jump to tag group">
+      {tagGroups.map(({ id, title }) => (
+        <a href={`#${id}`} data-en={englishTopic(title)}>{title}</a>
+      ))}
+    </nav>
+    {tagGroups.map(({ id, title, items }) => (
+      <div class="group-row">
+        <h3 id={id} tabindex="-1" data-en={englishTopic(title)}>{title}</h3>
+        <ul>
+          {items.map(({ href, name, count }) => (
+            <li>
+              <a href={href} class:list={{ rare: count === 1, frequent: count >= 3 }}>
+                <span class="marker" aria-hidden="true">#</span>
+                <span data-en={englishTopic(name)}>{name}</span>
+                <small>{count}</small>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </section>
+)}
 <style>
   section {
     margin-bottom: var(--space-10);
@@ -67,6 +82,39 @@ const sections = [
     height: 1px;
     background: var(--line);
   }
+  .categories ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .categories a {
+    display: grid;
+    grid-template-columns: 40% 1fr 3ch;
+    align-items: center;
+    color: var(--ink);
+  }
+  .track {
+    height: 2px;
+    background: var(--line);
+  }
+  .track i {
+    display: block;
+    height: 100%;
+    min-width: 2px;
+    background: var(--brand);
+  }
+  .categories a:is(:hover, :focus-visible) i { background: currentColor; }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: var(--space-5);
+    font-family: var(--mono);
+  }
+  nav a {
+    justify-content: center;
+    min-width: 2.25rem;
+    padding: .4rem;
+    color: var(--sub);
+  }
+  h3:target { color: var(--gold); }
   .tags .group-row {
     display: grid;
     grid-template-columns: 18% 1fr;
@@ -93,22 +141,62 @@ const sections = [
     color: var(--sub);
     font-family: var(--mono);
   }
-  .tags a {
+  .tags li a {
     gap: var(--space-1);
     color: var(--ink);
   }
-  a:is(:hover, :focus-visible),
-  a:is(:hover, :focus-visible) .marker {
+  .tags a.rare { color: color-mix(in srgb, var(--ink) 55%, var(--sub)); }
+  .tags a.frequent { color: color-mix(in srgb, var(--ink) 50%, white); }
+  section a:is(:hover, :focus-visible),
+  .tags li a:is(:hover, :focus-visible),
+  .tags a.rare { color: color-mix(in srgb, var(--ink) 55%, var(--sub)); }
+  .tags a.frequent { color: color-mix(in srgb, var(--ink) 50%, white); }
+  section a:is(:hover, :focus-visible) .marker {
     color: var(--gold);
   }
   small {
     color: var(--sub);
     font-family: var(--mono);
+  }
+  li small {
     margin-left: auto;
     padding-left: var(--space-1);
   }
   @media (max-width: 767.98px) {
-    .tags .group-row {
+    .categories ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .categories a {
+    display: grid;
+    grid-template-columns: 40% 1fr 3ch;
+    align-items: center;
+    color: var(--ink);
+  }
+  .track {
+    height: 2px;
+    background: var(--line);
+  }
+  .track i {
+    display: block;
+    height: 100%;
+    min-width: 2px;
+    background: var(--brand);
+  }
+  .categories a:is(:hover, :focus-visible) i { background: currentColor; }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: var(--space-5);
+    font-family: var(--mono);
+  }
+  nav a {
+    justify-content: center;
+    min-width: 2.25rem;
+    padding: .4rem;
+    color: var(--sub);
+  }
+  h3:target { color: var(--gold); }
+  .tags .group-row {
       display: block;
     }
     h3 {
@@ -119,7 +207,7 @@ const sections = [
       gap: 12px 22px;
     }
     .categories ul {
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+      grid-template-columns: 1fr;
     }
   }
 </style>

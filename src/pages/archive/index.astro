@@ -5,8 +5,11 @@ import Layout from '../../layouts/Layout.astro';
 import ArchiveTimeline from '../../components/post-list/ArchiveTimeline.astro';
 import { getSortedPosts } from '../../lib/posts';
 import { daysSincePost } from '../../lib/days-since-post';
+import { siteStats } from '../../lib/site-stats';
 
 const posts = await getSortedPosts();
+const { months } = siteStats(posts);
+const peak = Math.max(1, ...months.map(month => month.count));
 const latest = posts[0]?.dateText;
 const totalWords = posts.reduce((sum, post) => sum + post.wordCount, 0);
 const tagCount = new Set(posts.flatMap((post) => post.tags)).size;
@@ -23,6 +26,14 @@ const groups = Array.from(byYear, ([year, posts]) => ({ year, posts, count: post
 <Layout englishTitle={MENU_TEXT.en.posts} current="posts" title={UI.island.posts}>
   <h1 data-en={MENU_TEXT.en.posts} class="sr-only">{UI.island.posts}</h1>
   <div class="archive-content">
+    <div class="trend" role="group" aria-label="近 12 个月发布趋势" data-en-label="Posts over the last 12 months">
+      {months.map(({ key, count }) => (
+        <a href={count ? `#m${key}` : undefined} tabindex="0"
+          style={{ '--height': `${count ? Math.max(5, count / peak * 44) : 2}px` }}>
+          <span data-en={`${key} · ${EN.count(count)}`}>{key} · {UI.count.posts(count)}</span>
+        </a>
+      ))}
+    </div>
     <dl class="metadata-panel archive-stats">
       <div>
         <dt data-en={EN.archive.kpiPosts}>{UI.archive.kpiPosts}</dt>
@@ -50,6 +61,53 @@ const groups = Array.from(byYear, ([year, posts]) => ({ year, posts, count: post
     width: min(100%, 39rem);
     margin-inline: auto;
   }
+  .trend {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    padding-inline: 2%;
+    height: 48px;
+  }
+  .trend a {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: end;
+    color: var(--brand);
+  }
+  .trend a::before {
+    content: '';
+    width: min(36%, 10px);
+    height: var(--height);
+    border-radius: 2px 2px 0 0;
+    background: currentColor;
+    opacity: .62;
+    transform-origin: bottom;
+  }
+  .trend a:is(:last-child, :hover, :focus-visible, [data-preview])::before {
+    color: var(--ink);
+    opacity: 1;
+  }
+  .trend span {
+    position: absolute;
+    bottom: calc(var(--height) + 6px);
+    z-index: 2;
+    white-space: nowrap;
+    background: var(--code);
+    color: var(--ink);
+    font: .75rem var(--mono);
+    padding: .3rem .55rem;
+    border-radius: 5px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .trend a:nth-child(-n+2) span { left: 0; }
+  .trend a:nth-last-child(-n+2) span { right: 0; }
+  .trend a:is(:hover, :focus-visible, [data-preview]) span { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .trend a::before { animation: grow-bar .35s ease-out; }
+  }
+  @keyframes grow-bar { from { transform: scaleY(0); } }
+
   .archive-stats {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));

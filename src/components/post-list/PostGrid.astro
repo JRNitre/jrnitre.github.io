@@ -1,4 +1,5 @@
 ---
+import '../../styles/orbital-digits.css';
 import { englishTopic } from '../../config/ui';
 import type { Post } from '../../lib/posts';
 import { formatListDate } from '../../lib/posts-core';
@@ -19,13 +20,13 @@ const groups = Map.groupBy(rows, (row) => row.year);
 {
   Array.from(groups, ([year, items]) => (
     <section>
-      <h2>{year}</h2>
+      <h2 class="orbital-digits">{year}</h2>
       <ul class="post-grid">
         {items.map(({ post, date, monthDay }) => (
           <li>
             <a class="title" data-swup-animation="article" href={post.url} title={post.title}>{post.title}</a>
             <a data-en={englishTopic(post.category)} href={post.categoryHref}>{post.category}</a>
-            <time datetime={date.toISOString()}>{monthDay}</time>
+            <time class="orbital-digits" datetime={date.toISOString()}>{monthDay}</time>
           </li>
         ))}
       </ul>
@@ -33,16 +34,6 @@ const groups = Map.groupBy(rows, (row) => row.year);
   ))
 }
 <style>
-  @font-face {
-    font-family: 'Orbital Digits';
-    src: url('/orbital-digits.woff2') format('woff2');
-    font-display: swap;
-    unicode-range: U+002E, U+0030-0039;
-  }
-  h2, time {
-    font-family: 'Orbital Digits', var(--mono);
-    font-weight: 400;
-  }
   section + section {
     margin-top: 2rem;
   }

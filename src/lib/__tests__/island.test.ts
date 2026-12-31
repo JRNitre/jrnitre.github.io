@@ -13,11 +13,13 @@ function mount(page = '') {
       </nav>
       <div id="header-menu" hidden>
         <div class="destinations"><a href="/archive/" data-menu-text="posts"></a></div>
-        <div class="languages">
-          <p data-menu-text="language"></p>
-          <button data-menu-language="zh-CN">简体中文</button>
-          <button data-menu-language="en">English</button>
+        <div class="extra-links">
+          <a href="/changelog/" data-menu-text="changelog"></a>
         </div>
+        <button data-share></button>
+        <a data-repository=" · ★ 0"></a>
+        <div data-tool-status></div>
+        <button data-toggle-language><span data-en="en" aria-hidden="true">zh</span></button>
       </div>
       <button data-search></button><input id="query"><button data-act="clear"></button>
       <div id="results"></div>
@@ -48,14 +50,14 @@ it('binds keyboard shortcuts only to the latest Swup header', () => {
   expect(document.activeElement).toBe(current.querySelector('[data-search]'));
 });
 
-it('opens the language group with the more button and restores focus on Escape', () => {
+it('opens the menu with the more button and restores focus on Escape', () => {
   const root = mount();
   const more = root.querySelector<HTMLButtonElement>('.more')!;
   const menu = root.querySelector<HTMLElement>('#header-menu')!;
   more.click();
   expect(menu.hidden).toBe(false);
   expect(more.getAttribute('aria-expanded')).toBe('true');
-  expect(document.activeElement).toBe(menu.querySelector('[data-menu-language]'));
+  expect(document.activeElement).toBe(menu.querySelector('.extra-links a'));
 
   document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
   expect(menu.hidden).toBe(true);
@@ -85,27 +87,31 @@ it('switches both menus in place and reapplies the saved language to a replaceme
   const url = location.href;
   const root = mount();
   const more = root.querySelector<HTMLButtonElement>('.more')!;
-  const english = root.querySelector<HTMLButtonElement>('[data-menu-language="en"]')!;
+  const english = root.querySelector<HTMLButtonElement>('[data-toggle-language]')!;
   more.click();
+  expect(english.textContent).toBe('zh');
   english.click();
+  expect(english.textContent).toBe('en');
+  expect(root.querySelector('[data-menu-text="changelog"]')?.textContent).toBe('Changelog');
   expect(Array.from(root.querySelectorAll('[data-menu-text="posts"]'), (link) => link.textContent)).toEqual([
     'Writings',
     'Writings',
   ]);
   expect(root.querySelector('nav')?.lang).toBe('en');
-  expect(english.getAttribute('aria-pressed')).toBe('true');
+  expect(english.getAttribute('aria-label')).toBe('Switch to Chinese');
   expect(more.getAttribute('aria-expanded')).toBe('false');
   expect(document.activeElement).toBe(more);
   expect(location.href).toBe(url);
   expect(localStorage.getItem('blog-menu-language')).toBe('en');
 
   const replacement = mount();
-  expect(replacement.querySelector('[data-menu-text="language"]')?.textContent).toBe('Language');
   expect(replacement.querySelector('.more')?.getAttribute('aria-label')).toBe('More');
-  const chinese = replacement.querySelector<HTMLButtonElement>('[data-menu-language="zh-CN"]')!;
+  const chinese = replacement.querySelector<HTMLButtonElement>('[data-toggle-language]')!;
+  expect(chinese.title).toBe('Switch to Chinese');
+  expect(chinese.textContent).toBe('en');
   chinese.click();
-  expect(chinese.getAttribute('aria-pressed')).toBe('true');
-  expect(replacement.querySelector('[data-menu-text="language"]')?.textContent).toBe('语言');
+  expect(chinese.textContent).toBe('zh');
+  expect(chinese.getAttribute('aria-label')).toBe('切换至英文');
   localStorage.removeItem('blog-menu-language');
 });
 
@@ -126,7 +132,7 @@ it('switches About in place and restores the selected draft after a Swup visit',
   const visible = () => Array.from(document.querySelectorAll('[data-language-variant]:not([hidden])'), el => el.textContent);
   const root = mount(page);
   expect(visible()).toEqual(['你好', '编程语言C++']);
-  root.querySelector<HTMLButtonElement>('[data-menu-language="en"]')!.click();
+  root.querySelector<HTMLButtonElement>('[data-toggle-language]')!.click();
   expect(visible()).toEqual(['Hi, JRNitre', 'LanguagesC++ToolsCodex']);
   expect(document.title).toBe('About');
   expect(document.querySelector('article')?.lang).toBe('en');
@@ -138,7 +144,7 @@ it('switches About in place and restores the selected draft after a Swup visit',
   const replacement = mount(page);
   expect(visible()).toEqual(['Hi, JRNitre', 'LanguagesC++ToolsCodex']);
   expect(document.querySelector('h2')?.textContent).toBe('Technical Skills');
-  replacement.querySelector<HTMLButtonElement>('[data-menu-language="zh-CN"]')!.click();
+  replacement.querySelector<HTMLButtonElement>('[data-toggle-language]')!.click();
   expect(visible()).toEqual(['你好', '编程语言C++']);
   expect(document.querySelector('[hidden] strong')?.textContent).toBe('JRNitre');
   expect(document.querySelector('article button')?.getAttribute('aria-label')).toBe('1 次贡献');
@@ -170,5 +176,37 @@ it('starts the next header at the current rendered size, including a partially c
     expect(next.style.width).toBe('');
   } finally {
     vi.unstubAllGlobals();
+  }
+});
+
+it('shares the current page and preserves a zero star count when switching language', async () => {
+  const share = vi.fn().mockResolvedValue(undefined);
+  vi.spyOn(window, 'navigator', 'get').mockReturnValue({ share } as unknown as Navigator);
+  try {
+    const root = mount();
+    root.querySelector<HTMLButtonElement>('.more')!.click();
+    root.querySelector<HTMLButtonElement>('[data-share]')!.click();
+    await Promise.resolve();
+    expect(share).toHaveBeenCalledWith({ title: document.title, url: location.href });
+    expect(root.querySelector<HTMLElement>('#header-menu')!.hidden).toBe(true);
+    root.querySelector<HTMLButtonElement>('[data-toggle-language]')!.click();
+    expect(root.querySelector('[data-repository]')?.getAttribute('title')).toBe('Blog source · GitHub · ★ 0');
+    root.querySelector<HTMLButtonElement>('[data-toggle-language]')!.click();
+  } finally {
+    vi.restoreAllMocks();
+  }
+});
+
+it('copies the page URL when native sharing is unavailable', async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  vi.spyOn(window, 'navigator', 'get').mockReturnValue({ clipboard: { writeText } } as unknown as Navigator);
+  try {
+    const root = mount();
+    root.querySelector<HTMLButtonElement>('[data-share]')!.click();
+    await Promise.resolve();
+    expect(writeText).toHaveBeenCalledWith(location.href);
+    expect(root.querySelector('[data-tool-status]')?.textContent).toBe('已复制');
+  } finally {
+    vi.restoreAllMocks();
   }
 });

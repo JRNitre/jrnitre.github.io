@@ -1,7 +1,7 @@
 /** Shared navigation and shell contract types. */
 import { UI } from '../../config/ui';
 
-export type NavKey = 'home' | 'posts' | 'category' | 'tags' | 'about';
+export type NavKey = 'home' | 'posts' | 'category' | 'tags' | 'about' | 'fragments' | 'changelog';
 
 /** Left rail visibility: from 1024px, from 1440px, or never. */
 export type RailLeft = 'lg' | 'wide' | 'none';

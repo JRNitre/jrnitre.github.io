@@ -292,11 +292,29 @@ export function initArchive(): void {
     schedule();
   };
 
+  // On touch, preview the month before following its timeline link.
+  let tappedMonth: HTMLAnchorElement | null = null;
+  const onMonthPointer = (event: PointerEvent) => {
+    const month = (event.target as Element).closest<HTMLAnchorElement>('.trend a');
+    const previous = tappedMonth;
+    previous?.removeAttribute('data-preview');
+    tappedMonth = null;
+    if (event.pointerType === 'touch' && month && month !== previous) {
+      tappedMonth = month;
+      month.setAttribute('data-preview', '');
+    }
+  };
+
   // Same-page jumps: rail years (/archive/#yYYYY) and heatmap cells (#mYYYY-MM)
   const onClick = (e: MouseEvent) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const link = (e.target as Element).closest<HTMLAnchorElement>('a[href*="#"]');
     if (!link || link.pathname !== location.pathname || !link.hash) return;
+    if (link === tappedMonth && e.detail > 0) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
     const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
     if (!target || !tree.contains(target)) return;
     e.preventDefault();
@@ -391,6 +409,7 @@ export function initArchive(): void {
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('scroll', hidePeek, { passive: true });
   window.addEventListener('resize', schedule, { passive: true });
+  document.addEventListener('pointerdown', onMonthPointer);
   document.addEventListener('click', onClick, true);
   if (reader) {
     document.addEventListener('mousemove', onPointerMove, { passive: true });
@@ -405,6 +424,7 @@ export function initArchive(): void {
     window.removeEventListener('scroll', onScroll);
     window.removeEventListener('scroll', hidePeek);
     window.removeEventListener('resize', schedule);
+    document.removeEventListener('pointerdown', onMonthPointer);
     document.removeEventListener('click', onClick, true);
     document.removeEventListener('mousemove', onPointerMove);
     document.documentElement.removeEventListener('mouseleave', onPointerLeaveWindow);

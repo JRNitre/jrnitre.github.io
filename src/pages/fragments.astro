@@ -1,0 +1,214 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { fragments } from '../data/fragments';
+import { FRAGMENT_UI, LOCALE, MENU_TEXT } from '../config/ui';
+import '../styles/orbital-digits.css';
+
+const title = MENU_TEXT[LOCALE.lang].fragments;
+const englishTitle = MENU_TEXT.en.fragments;
+---
+
+<Layout current="fragments" {title} {englishTitle}>
+  <section class="fragments" data-fragments data-language-scope lang={LOCALE.lang}>
+    <canvas aria-hidden="true"></canvas>
+    <header>
+      <h1 data-en={englishTitle}>{title}</h1>
+    </header>
+    {!fragments.length && <p data-en={FRAGMENT_UI.empty[1]}>{FRAGMENT_UI.empty[0]}</p>}
+    {
+      fragments.map(({ date, text, images, link }, i) => {
+        const previous = fragments[i - 1]?.date ?? '';
+        const month = date.slice(0, 7);
+        const day = date.slice(8, 10);
+        const id = 'f-' + date.replace(':', '');
+        return (
+          <>
+            {previous.slice(0, 7) !== month && (
+              <h2 id={'m-' + month}>{month.replace('-', ' / ')}</h2>
+            )}
+            <article id={id} data-hour={date.slice(11, 13)}>
+              <a class="stamp" href={'#' + id} title={date.replace('T', ' ')}>
+                <time datetime={date + ':00+08:00'}>
+                  <span
+                    class={
+                      previous.slice(0, 10) === date.slice(0, 10) ? 'repeat' : 'orbital-digits'
+                    }
+                  >
+                    {day}
+                  </span>
+                  {date.slice(11)}
+                </time>
+              </a>
+              <p data-en={text[1]}>{text[0]}</p>
+              {images && (
+                <div
+                  class:list={{
+                    photos: true,
+                    pair: images.length === 2 || images.length === 4,
+                    single: images.length === 1,
+                  }}
+                >
+                  {images.map(({ src, alt }) => (
+                    <a href={src} data-fragment-photo data-no-swup target="_blank" rel="noopener">
+                      <img
+                        src={src}
+                        alt={alt[0]}
+                        data-en-alt={alt[1]}
+                        loading={i === 0 ? 'eager' : 'lazy'}
+                      />
+                    </a>
+                  ))}
+                </div>
+              )}
+              {link && (
+                <a class="related" href={link.url}>
+                  {link.label} ↗
+                </a>
+              )}
+            </article>
+          </>
+        );
+      })
+    }
+  </section>
+</Layout>
+<style>
+  .fragments {
+    --gutter: clamp(8rem, 19vw, 13rem);
+    --gap: clamp(2rem, 4vw, 4rem);
+    position: relative;
+    max-width: 54rem;
+    margin: 0 auto;
+    padding: 1rem 0 50vh var(--gutter);
+    color: var(--ink);
+  }
+  canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  header,
+  article,
+  h2 {
+    position: relative;
+  }
+  header {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+  }
+  h1 {
+    font-weight: 600;
+    font-size: 1.5rem;
+    color: var(--head);
+  }
+  h2 {
+    margin: 3rem 0 2rem;
+    font: 500 0.84rem var(--mono);
+    letter-spacing: 0.1em;
+    color: var(--sub);
+  }
+  article {
+    padding-bottom: clamp(4rem, 9vh, 7rem);
+    scroll-margin-top: calc(50dvh - 110px - 16px);
+  }
+  p {
+    line-height: 1.95;
+    font-size: 1.04rem;
+    max-width: 35em;
+    text-wrap: pretty;
+  }
+  .stamp {
+    position: absolute;
+    right: calc(100% + var(--gap) + 3.75rem);
+    top: -0.1rem;
+  }
+  time {
+    display: grid;
+    justify-items: end;
+    gap: 0.45rem;
+    font: 0.8rem/1 var(--mono);
+    color: var(--sub);
+  }
+  time span {
+    font-size: 2rem;
+  }
+  .repeat {
+    display: none;
+  }
+  @media (min-width: 768px) {
+    time:has(.repeat) {
+      padding-top: 0.75rem;
+    }
+  }
+  .stamp:hover time,
+  .active time {
+    color: var(--head);
+  }
+  .related {
+    display: inline-block;
+    margin-top: 0.8rem;
+    color: var(--link);
+  }
+  .photos {
+    display: grid;
+    gap: 5px;
+    grid-template-columns: repeat(3, 1fr);
+    max-width: 34rem;
+    margin-top: 1.15rem;
+  }
+  .pair {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .single {
+    display: block;
+  }
+  .photos a {
+    display: block;
+    overflow: hidden;
+    border-radius: 6px;
+    cursor: zoom-in;
+  }
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+  .single img {
+    aspect-ratio: auto;
+    max-height: 60vh;
+    object-fit: contain;
+    object-position: left;
+  }
+  @media (max-width: 767.98px) {
+    .fragments {
+      --gutter: 2.7rem;
+      --gap: 1.5rem;
+    }
+    article { scroll-margin-top: calc(50dvh - 110px - 12px); }
+    .stamp {
+      position: static;
+      display: inline-block;
+      margin-bottom: 0.75rem;
+    }
+    time {
+      display: flex;
+      align-items: baseline;
+      gap: 0.8rem;
+    }
+    time span,
+    .repeat {
+      display: inline;
+      font: 500 1.1rem var(--mono);
+    }
+    h2 {
+      margin: 2rem 0;
+    }
+    p {
+      font-size: 1rem;
+    }
+  }
+</style>

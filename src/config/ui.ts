@@ -22,9 +22,9 @@ export const UI = {
     home: '返回首页',
     menu: '导航',
     more: '更多',
-    language: '语言',
+    language: '切换至英文',
     articleMenu: '文章菜单',
-    share: '分享文章',
+    share: '分享当前页面',
     shareFailed: '分享失败，请复制链接',
     search: '搜索',
     placeholder: '搜索标题、正文、分类、标签',
@@ -337,6 +337,8 @@ export const ARTICLE_TERMS_EN = new Map([
 export type MenuLanguage = keyof typeof MENU_LANGUAGE_NAMES;
 
 const chineseMenu = {
+  fragments: '轨迹',
+  changelog: '更新日志',
   posts: UI.island.posts,
   index: UI.island.index,
   about: UI.island.about,
@@ -346,6 +348,7 @@ const chineseMenu = {
   more: UI.island.more,
   language: UI.island.language,
   articleMenu: UI.island.articleMenu,
+  repository: '博客源码 · GitHub',
   share: UI.island.share,
   shareFailed: UI.island.shareFailed,
   exitSearch: UI.island.exit,
@@ -360,6 +363,8 @@ export type MenuTextKey = keyof typeof chineseMenu;
 export const MENU_TEXT = {
   [LOCALE.lang]: chineseMenu,
   en: {
+    fragments: 'Trajectory',
+    changelog: 'Changelog',
     posts: 'Writings',
     index: 'Topics',
     about: 'About',
@@ -367,9 +372,10 @@ export const MENU_TEXT = {
     home: 'Back to home',
     menu: 'Menu',
     more: 'More',
-    language: 'Language',
+    language: 'Switch to Chinese',
     articleMenu: 'Article menu',
-    share: 'Share article',
+    repository: 'Blog source · GitHub',
+    share: 'Share page',
     shareFailed: 'Could not share. Try copying the link.',
     exitSearch: 'Exit search',
     copyLink: 'Copy link',
@@ -454,3 +460,7 @@ const topicNames = new Map<string, string>([
 export function englishTopic(name: string): string {
   return topicNames.get(name) ?? ARTICLE_TERMS_EN.get(name) ?? name;
 }
+
+export const FRAGMENT_UI = {
+  empty: ['暂无轨迹', 'No entries yet'],
+} as const;

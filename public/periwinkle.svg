@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 14">
+  <defs>
+    <linearGradient id="pink" x2=".2" y2="1">
+      <stop stop-color="#ffe2e6"/>
+      <stop offset=".62" stop-color="#ed9eb7"/>
+      <stop offset="1" stop-color="#ad305f"/>
+    </linearGradient>
+    <g id="petal">
+      <path fill="url(#pink)" d="M0 .2C-1-1-4.8-3.5-2.4-5.3Q-.8-6.6 1.7-5.6C4-4.8 2.4-2 0 .2"/>
+      <path fill="#b63464" d="M0 .2L-.8-2 .5-.7Z"/>
+    </g>
+    <g id="leaf">
+      <path fill="#91bda2" d="M0 0Q2-4 8-1Q4 2 0 0"/>
+      <path fill="#467a65" d="M0 0Q3-1 8-1Q4 3 0 0"/>
+      <path fill="none" stroke="#c4d6a0" stroke-width=".35" d="M0 0Q3-1 6-1"/>
+    </g>
+  </defs>
+  <path fill="none" stroke="#95a87a" stroke-width="1" stroke-linecap="round" d="M1 13Q10 11.5 18.5 5.5M11 9.5Q11 7 10 5"/>
+  <use href="#leaf" transform="translate(9 10.5) rotate(-144) scale(1.12)"/>
+  <use href="#leaf" transform="translate(11 9.5) rotate(28) scale(1.1)"/>
+  <path fill="url(#pink)" d="M10.5 6.5Q6.7 2 9.3 2Q11.5 1.8 10.5 6.5"/>
+  <g transform="translate(18.5 5.5) rotate(15) scale(.8)">
+    <use href="#petal"/>
+    <use href="#petal" transform="rotate(72)"/>
+    <use href="#petal" transform="rotate(144)"/>
+    <use href="#petal" transform="rotate(216)"/>
+    <use href="#petal" transform="rotate(288)"/>
+    <circle r=".65" fill="#ffe5a6"/>
+  </g>
+</svg>

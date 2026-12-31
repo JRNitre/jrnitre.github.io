@@ -49,7 +49,10 @@ export function initIsland() {
   const menu = root.querySelector<HTMLElement>('#header-menu')!;
   const toggle = nav.querySelector<HTMLButtonElement>('.hamb')!;
   const more = nav.querySelector<HTMLButtonElement>('.more');
-  const languageButtons = menu.querySelectorAll<HTMLButtonElement>('[data-menu-language]');
+  const languageButton = menu.querySelector<HTMLButtonElement>('[data-toggle-language]')!;
+  const share = menu.querySelector<HTMLButtonElement>('[data-share]')!;
+  const repository = menu.querySelector<HTMLAnchorElement>('[data-repository]')!;
+  const status = menu.querySelector<HTMLElement>('[data-tool-status]')!;
   const searching = () => root.classList.contains('searching');
   let menuText = MENU_TEXT[preferredMenuLanguage];
   let menuToggle: HTMLButtonElement | undefined;
@@ -101,9 +104,12 @@ export function initIsland() {
       const key = label.dataset.menuText as MenuTextKey;
       label.textContent = menuText[key];
     }
-    for (const button of languageButtons) {
-      button.setAttribute('aria-pressed', String(button.dataset.menuLanguage === language));
-    }
+    share.title = menuText.share;
+    share.setAttribute('aria-label', share.title);
+    repository.title = menuText.repository + repository.dataset.repository;
+    repository.setAttribute('aria-label', repository.title);
+    languageButton.title = menuText.language;
+    languageButton.setAttribute('aria-label', menuText.language);
   }
   function setMenu(nextToggle?: HTMLButtonElement) {
     menuToggle?.setAttribute('aria-expanded', 'false');
@@ -139,27 +145,24 @@ export function initIsland() {
     // The in-memory choice still applies across Swup visits when storage is blocked.
   }
   applyLanguage(preferredMenuLanguage);
-  for (const button of languageButtons) {
-    button.addEventListener('click', () => {
-      const language = button.dataset.menuLanguage;
-      if (!isMenuLanguage(language)) return;
-      preferredMenuLanguage = language;
-      try {
-        localStorage.setItem(menuLanguageKey, language);
-      } catch {
-        // Keep the choice for the lifetime of this page.
-      }
-      applyLanguage(language);
-      const focus = menuToggle;
-      setMenu();
-      focus?.focus();
-    }, { signal });
-  }
+  languageButton.addEventListener('click', () => {
+    const language = preferredMenuLanguage === 'en' ? LOCALE.lang : 'en';
+    preferredMenuLanguage = language;
+    try {
+      localStorage.setItem(menuLanguageKey, language);
+    } catch {
+      // Keep the choice for the lifetime of this page.
+    }
+    applyLanguage(language);
+    const focus = menuToggle;
+    setMenu();
+    focus?.focus();
+  }, { signal });
   for (const button of nav.querySelectorAll<HTMLButtonElement>('button[aria-controls="header-menu"]')) {
     button.onclick = (event) => {
       setMenu(menuToggle === button ? undefined : button);
       if (menuToggle && event.detail === 0) {
-        menu.querySelector<HTMLElement>(button === more ? '[data-menu-language]' : '.destinations a')?.focus();
+        menu.querySelector<HTMLElement>(button === more ? '.extra-links a' : '.destinations a')?.focus();
       }
     };
   }
@@ -236,6 +239,41 @@ export function initIsland() {
     signal.addEventListener('abort', () => observer.disconnect());
   }
   const heading = nav.querySelector<HTMLElement>('[data-reading-title]');
+  const copy = menu.querySelector<HTMLButtonElement>('[data-copy-article]');
+  const pageUrl = () => heading ? location.href.split('#')[0] : location.href;
+  let feedback = 0;
+  function notify(text: string, label = status) {
+    clearTimeout(feedback);
+    const copyLabel = copy?.querySelector('span');
+    if (copyLabel) copyLabel.textContent = menuText.copyLink;
+    status.textContent = '';
+    label.textContent = text;
+    feedback = window.setTimeout(() => {
+      label.textContent = label === status ? '' : menuText.copyLink;
+    }, 1800);
+  }
+  signal.addEventListener('abort', () => clearTimeout(feedback));
+  async function copyUrl(label?: HTMLElement) {
+    try {
+      await navigator.clipboard.writeText(pageUrl());
+      notify(menuText.copied, label);
+    } catch {
+      notify(menuText.copyFailed, label);
+    }
+  }
+  if (copy) copy.onclick = () => copyUrl(copy.querySelector('span')!);
+  share.onclick = async () => {
+    if (typeof navigator.share !== 'function') return copyUrl();
+    const focus = menuToggle;
+    try {
+      await navigator.share({ title: heading?.dataset.readingTitle || document.title, url: pageUrl() });
+      if (signal.aborted) return;
+      setMenu();
+      focus?.focus();
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) notify(menuText.shareFailed);
+    }
+  };
   if (!heading) return;
 
   // Measure unclipped text, even while search or an animation narrows the slot.
@@ -251,43 +289,6 @@ export function initIsland() {
   signal.addEventListener('abort', () => titles.disconnect());
   document.fonts.addEventListener('loadingdone', measureTitle, { signal });
 
-  const copy = menu.querySelector<HTMLButtonElement>('[data-copy-article]')!;
-  const share = menu.querySelector<HTMLButtonElement>('[data-share]')!;
-  const articleUrl = () => location.href.split('#')[0];
-  let feedback = 0;
-  const notify = (button: HTMLButtonElement, text: string) => {
-    copy.querySelector('span')!.textContent = menuText.copyLink;
-    share.querySelector('span')!.textContent = menuText.share;
-    const label = button.querySelector('span')!;
-    label.textContent = text;
-    clearTimeout(feedback);
-    feedback = window.setTimeout(() => {
-      label.textContent = button === copy ? menuText.copyLink : menuText.share;
-    }, 1600);
-  };
-  signal.addEventListener('abort', () => clearTimeout(feedback));
-  copy.onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(articleUrl());
-      notify(copy, menuText.copied);
-    } catch {
-      notify(copy, menuText.copyFailed);
-    }
-  };
-  if (typeof navigator.share === 'function') {
-    share.hidden = false;
-    share.onclick = async () => {
-      try {
-        await navigator.share({ title: heading.dataset.readingTitle, url: articleUrl() });
-        setMenu();
-        toggle.focus();
-      } catch (error) {
-        if (!(error instanceof DOMException && error.name === 'AbortError')) {
-          notify(share, menuText.shareFailed);
-        }
-      }
-    };
-  }
   menu.querySelector<HTMLButtonElement>('[data-top]')!.onclick = () => {
     setMenu();
     toggle.focus();
