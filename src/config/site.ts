@@ -63,6 +63,7 @@ export const CATEGORIES = indexTerms([
   { id: 'Customization', name: '主题定制' },
   { id: 'Graphics', name: '计算机图形学' },
   { id: 'FlightSimulation', name: '模拟飞行' },
+  { id: 'AmateurRadio', name: '业余无线电' },
   { id: 'NotCate', name: '未分类' },
 ]);
 
@@ -90,6 +91,7 @@ export const TAGS = indexTerms([
   { id: 'Airbus', name: 'Airbus' },
   { id: 'FlyByWire', name: 'FlyByWire' },
   { id: 'SOP', name: 'SOP' },
+  { id: 'Radio', name: '无线电' },
 ]);
 
 /** Tag IDs treated as article series, in priority order. */
